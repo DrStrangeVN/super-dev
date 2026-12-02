@@ -1,0 +1,2 @@
+# Playbook: `backend-api-postgres`
+Read `engines/supabase-dev/INDEX.md` (`supabase-postgres-best-practices`), `engines/better-auth/INDEX.md`, and `engines/wshobson-dev/INDEX.md` (`backend-development`, `database-design`). Always model explicit foreign keys, partial/composite indexes, strict RLS policies, idempotent migrations, and boundary schema validation. Audit auth/RLS changes with `super-sec`.

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02T15:00:07.001Z",
+  "engines": {
+    "addyosmani-skills": {
+      "type": "git",
+      "repo": "https://github.com/addyosmani/agent-skills.git",
+      "license": "MIT",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commitDate": "2026-11-23T23:11:15-08:00",
+      "fileCount": 52
+    },
+    "better-auth": {
+      "type": "git",
+      "repo": "https://github.com/better-auth/skills.git",
+      "license": "NOASSERTION",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "20c9e88a5c007461a703f1c213572b073196113e",
+      "commitDate": "2026-09-01T09:22:31+09:00",
+      "fileCount": 9
+    },
+    "cloudflare-dev": {
+      "type": "git",
+      "repo": "https://github.com/cloudflare/skills.git",
+      "license": "Apache-2.0",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "42a677cd3f0f328da03c1ccd5e00254120028543",
+      "commitDate": "2026-12-02T13:53:46Z",
+      "fileCount": 178
+    },
+    "softaworks-dev": {
+      "type": "git",
+      "repo": "https://github.com/softaworks/agent-toolkit.git",
+      "license": "MIT",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "3027f20f3181758385a1bb8c022d4041dfb4de84",
+      "commitDate": "2026-03-05T13:46:24-03:00",
+      "fileCount": 19
+    },
+    "supabase-dev": {
+      "type": "git",
+      "repo": "https://github.com/supabase/agent-skills.git",
+      "license": "MIT",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "commitDate": "2026-10-02T14:34:48+02:00",
+      "fileCount": 41
+    },
+    "superpowers": {
+      "type": "git",
+      "repo": "https://github.com/obra/superpowers.git",
+      "license": "MIT",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "commitDate": "2026-11-03T14:17:07-08:00",
+      "fileCount": 81
+    },
+    "swift-concurrency": {
+      "type": "git",
+      "repo": "https://github.com/AvdLee/Swift-Concurrency-Agent-Skill.git",
+      "license": "MIT",
+      "entrySkill": "SKILL.md",
+      "branch": "main",
+      "sha": "3b1580d8398e0b5408b3bf0bada0e941a1cfc642",
+      "commitDate": "2026-11-06T08:11:43Z",
+      "fileCount": 18
+    },
+    "swiftui-pro": {
+      "type": "git",
+      "repo": "https://github.com/twostraws/SwiftUI-Agent-Skill.git",
+      "license": "MIT",
+      "entrySkill": "SKILL.md",
+      "branch": "main",
+      "sha": "f2920b63995263f57b3e198674e89a602efba6d2",
+      "commitDate": "2026-10-26T16:53:18Z",
+      "fileCount": 15
+    },
+    "vercel-dev": {
+      "type": "git",
+      "repo": "https://github.com/vercel-labs/agent-skills.git",
+      "license": "NOASSERTION",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commitDate": "2026-11-20T11:19:46-08:00",
+      "fileCount": 303
+    },
+    "waza": {
+      "type": "git",
+      "repo": "https://github.com/tw93/Waza.git",
+      "license": "MIT",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "b944ba7b815f0c6fec21049e42e7d16efb2da565",
+      "commitDate": "2026-11-18T22:11:52+08:00",
+      "fileCount": 82
+    },
+    "wshobson-dev": {
+      "type": "git",
+      "repo": "https://github.com/wshobson/agents.git",
+      "license": "MIT",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+      "commitDate": "2026-12-02T09:59:18-05:00",
+      "fileCount": 117
+    }
+  },
+  "trackedRuntimes": {
+    "bun": {
+      "repo": "https://github.com/oven-sh/bun.git",
+      "branch": "main",
+      "role": "Fast JS/TS runtime, bundler & test runner",
+      "sha": "c24943ad0faea045e4d04f3b49d4c0bd87c3d40c"
+    },
+    "drizzle-orm": {
+      "repo": "https://github.com/drizzle-team/drizzle-orm.git",
+      "branch": "main",
+      "role": "TypeScript SQL ORM for Postgres/SQLite/D1",
+      "sha": "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d"
+    },
+    "electron": {
+      "repo": "https://github.com/electron/electron.git",
+      "branch": "main",
+      "role": "Cross-platform desktop runtime",
+      "sha": "7c524246335d7e997cd4276fcc01addc3eac1599"
+    },
+    "fastapi": {
+      "repo": "https://github.com/fastapi/fastapi.git",
+      "branch": "master",
+      "role": "Modern async Python API framework",
+      "sha": "0f7b6fd38a70f53680cc4b78123873c41c6ae04a"
+    },
+    "nextjs": {
+      "repo": "https://github.com/vercel/next.js.git",
+      "branch": "canary",
+      "role": "Full-stack React web framework",
+      "sha": "50c3b98e6a74008b182b01dc71e3fb94db7dc730"
+    },
+    "supabase": {
+      "repo": "https://github.com/supabase/supabase.git",
+      "branch": "master",
+      "role": "Postgres, Auth, Realtime & Storage platform",
+      "sha": "4da4e91a9b84d972d7cb2189859172cf720ae8a3"
+    },
+    "turborepo": {
+      "repo": "https://github.com/vercel/turborepo.git",
+      "branch": "main",
+      "role": "Monorepo task runner & remote cache",
+      "sha": "cdc9cb6a0831463ea78a972d6e2066cd1c5a50d1"
+    },
+    "uv": {
+      "repo": "https://github.com/astral-sh/uv.git",
+      "branch": "main",
+      "role": "Ultra-fast Python package & project manager",
+      "sha": "b1e3193a945197c5e66e8347a3ee28daff6290e0"
+    },
+    "vitest": {
+      "repo": "https://github.com/vitest-dev/vitest.git",
+      "branch": "main",
+      "role": "Fast TypeScript/JS unit & integration test framework",
+      "sha": "fe3a7b275625b7eac1916274726d0a8f3ca98095"
+    },
+    "workers-sdk": {
+      "repo": "https://github.com/cloudflare/workers-sdk.git",
+      "branch": "main",
+      "role": "Wrangler & Cloudflare Workers SDK",
+      "sha": "b5d6e219cdaa432b93f194d09e66965b59b7f7f7"
+    }
+  }
+}

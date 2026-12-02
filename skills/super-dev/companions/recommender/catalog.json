@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "playbooks": {
+    "fullstack-web-nextjs": { "name": "Full-Stack Web (Next.js / React / Vercel)", "file": "companions/dev-playbooks/fullstack-web-nextjs.md" },
+    "backend-api-postgres": { "name": "Backend API, Postgres & Auth", "file": "companions/dev-playbooks/backend-api-postgres.md" },
+    "cloudflare-edge-workers": { "name": "Cloudflare Workers, Durable Objects & Edge", "file": "companions/dev-playbooks/cloudflare-edge-workers.md" },
+    "macos-ios-swift-tapp": { "name": "macOS / iOS SwiftUI Pro & Swift 6 Concurrency", "file": "companions/dev-playbooks/macos-ios-swift-tapp.md" },
+    "electron-desktop-app": { "name": "Electron Desktop & macOS T-App Packaging", "file": "companions/dev-playbooks/electron-desktop-app.md" },
+    "tdd-debug-refactor-qa": { "name": "TDD, Systematic Debug, Architecture & QA", "file": "companions/dev-playbooks/tdd-debug-refactor-qa.md" }
+  },
+  "archetypes": [
+    {
+      "id": "tdd-systematic-debug",
+      "title": "TDD, Systematic Debugging & Root-Cause Verification",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": ["tdd", "debug", "bug", "sua loi", "fix bug", "test driven", "vitest", "pytest", "verification"],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": ["engines/superpowers/skills/systematic-debugging/SKILL.md", "engines/superpowers/skills/test-driven-development/SKILL.md", "engines/superpowers/skills/verification-before-completion/SKILL.md"],
+      "rules": ["Reproduce bug with minimal test before editing fix.", "Run fresh test command after last edit before claiming pass."]
+    },
+    {
+      "id": "code-review-refactor",
+      "title": "Code Review, Simplification & Habit Hygiene",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": ["code review", "review code", "refactor", "don dep code", "clean code", "waza", "simplify"],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": ["engines/addyosmani-skills/skills/code-review-and-quality/SKILL.md", "engines/addyosmani-skills/skills/code-simplification/SKILL.md", "engines/superpowers/skills/requesting-code-review/SKILL.md"],
+      "rules": ["Check correctness, edge boundaries & zero duplicate logic.", "Preserve unrelated existing comments."]
+    },
+    {
+      "id": "architecture-c4-spec",
+      "title": "System Architecture, Specs, Brainstorming & C4 Diagrams",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": ["architecture", "kien truc", "system design", "c4", "adr", "spec", "brainstorm", "planning"],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": ["engines/superpowers/skills/brainstorming/SKILL.md", "engines/softaworks-dev/skills/c4-architecture/SKILL.md", "engines/addyosmani-skills/skills/api-and-interface-design/SKILL.md"],
+      "rules": ["Define contracts & module boundaries before writing handlers."]
+    },
+    {
+      "id": "nextjs-react-vercel",
+      "title": "Next.js App Router, React Performance & Vercel Deploy",
+      "primaryPlaybook": "fullstack-web-nextjs",
+      "keywords": ["nextjs", "next.js", "react", "vercel", "frontend", "rsc", "tailwind", "typescript web"],
+      "templateRefs": ["companions/dev-playbooks/fullstack-web-nextjs.md"],
+      "engineRefs": ["engines/vercel-dev/skills/react-best-practices/SKILL.md", "engines/vercel-dev/skills/composition-patterns/SKILL.md", "engines/vercel-dev/skills/deploy-to-vercel/SKILL.md"],
+      "rules": ["Prefer Server Components; eliminate client waterfalls."]
+    },
+    {
+      "id": "backend-api-fastapi-node",
+      "title": "Backend API (FastAPI / Node / Bun) & Service Patterns",
+      "primaryPlaybook": "backend-api-postgres",
+      "keywords": ["backend", "api", "fastapi", "rest", "graphql", "microservice", "node api", "python backend"],
+      "templateRefs": ["companions/dev-playbooks/backend-api-postgres.md"],
+      "engineRefs": ["engines/wshobson-dev/plugins/api-scaffolding/skills/fastapi-templates/SKILL.md", "engines/wshobson-dev/plugins/backend-development/skills/api-design-principles/SKILL.md", "engines/softaworks-dev/skills/backend-to-frontend-handoff-docs/SKILL.md"],
+      "rules": ["Validate request payloads at boundaries and keep handlers thin."]
+    },
+    {
+      "id": "postgres-supabase-schema",
+      "title": "Postgres Schema Design, Migrations & Supabase Best Practices",
+      "primaryPlaybook": "backend-api-postgres",
+      "keywords": ["supabase", "postgres", "postgresql", "database", "sql", "schema", "rls", "migration", "drizzle"],
+      "templateRefs": ["companions/dev-playbooks/backend-api-postgres.md"],
+      "engineRefs": ["engines/supabase-dev/skills/supabase/SKILL.md", "engines/supabase-dev/skills/supabase-postgres-best-practices/SKILL.md", "engines/softaworks-dev/skills/database-schema-designer/SKILL.md"],
+      "rules": ["Enable Row-Level Security (RLS) on every user table and index foreign keys."]
+    },
+    {
+      "id": "better-auth-setup",
+      "title": "Authentication, Sessions, 2FA & Orgs (Better Auth)",
+      "primaryPlaybook": "backend-api-postgres",
+      "keywords": ["auth", "login", "dang nhap", "better auth", "oauth", "2fa", "session", "organization"],
+      "templateRefs": ["companions/dev-playbooks/backend-api-postgres.md"],
+      "engineRefs": ["engines/better-auth/skills/best-practices/SKILL.md", "engines/better-auth/skills/create-auth/SKILL.md", "engines/better-auth/skills/organization/SKILL.md"],
+      "rules": ["Enforce server-side session checks; cross-check with super-sec."]
+    },
+    {
+      "id": "cloudflare-workers-edge",
+      "title": "Cloudflare Workers, Durable Objects, D1/R2 & Turnstile",
+      "primaryPlaybook": "cloudflare-edge-workers",
+      "keywords": ["cloudflare", "workers", "durable objects", "wrangler", "d1", "r2", "turnstile", "edge", "cf"],
+      "templateRefs": ["companions/dev-playbooks/cloudflare-edge-workers.md"],
+      "engineRefs": ["engines/cloudflare-dev/skills/cloudflare/SKILL.md", "engines/cloudflare-dev/skills/durable-objects/SKILL.md", "engines/cloudflare-dev/skills/frameworks-on-cloudflare/SKILL.md"],
+      "rules": ["Use Durable Objects SQLite for coordinated stateful workers."]
+    },
+    {
+      "id": "swiftui-macos-ios-native",
+      "title": "SwiftUI Pro, Swift 6 Concurrency & macOS/iOS T-Apps",
+      "primaryPlaybook": "macos-ios-swift-tapp",
+      "keywords": ["swift", "swiftui", "macos", "ios", "xcode", "menubarextra", "t-app", "native app", "concurrency", "actor"],
+      "templateRefs": ["companions/dev-playbooks/macos-ios-swift-tapp.md", "companions/t-app-macos-standards/SKILL.md"],
+      "engineRefs": ["engines/swiftui-pro/SKILL.md", "engines/swift-concurrency/SKILL.md"],
+      "rules": ["Use @MainActor cleanly; draw 18pt pure-black monochrome MenuBar icons with isTemplate=true."]
+    },
+    {
+      "id": "electron-desktop-packaging",
+      "title": "Electron Desktop App, Secure IPC & macOS App Bundle",
+      "primaryPlaybook": "electron-desktop-app",
+      "keywords": ["electron", "desktop app", "ipc", "preload", "dmg", "electron-builder", "codesign", "notarize"],
+      "templateRefs": ["companions/dev-playbooks/electron-desktop-app.md", "companions/t-app-macos-standards/SKILL.md"],
+      "engineRefs": ["engines/addyosmani-skills/skills/api-and-interface-design/SKILL.md"],
+      "rules": ["Keep contextIsolation=true & nodeIntegration=false; verify codesign --verify --strict."]
+    },
+    {
+      "id": "cicd-cloud-deployment",
+      "title": "CI/CD Pipelines, GitHub Actions, Docker & Cloud Infra",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": ["ci/cd", "github actions", "deploy", "docker", "kubernetes", "pipeline", "cloud infra"],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": ["engines/wshobson-dev/plugins/cicd-automation/skills/github-actions-templates/SKILL.md", "engines/addyosmani-skills/skills/ci-cd-and-automation/SKILL.md", "engines/wshobson-dev/plugins/cicd-automation/skills/secrets-management/SKILL.md"],
+      "rules": ["Pin action SHAs where feasible and never echo secrets in logs."]
+    },
+    {
+      "id": "web-perf-optimization",
+      "title": "Full-Stack Performance, Core Web Vitals & Profiling",
+      "primaryPlaybook": "fullstack-web-nextjs",
+      "keywords": ["performance", "toi uu toc do", "lcp", "core web vitals", "slow query", "bundle size", "profiling"],
+      "templateRefs": ["companions/dev-playbooks/fullstack-web-nextjs.md"],
+      "engineRefs": ["engines/addyosmani-skills/skills/performance-optimization/SKILL.md", "engines/cloudflare-dev/skills/web-perf/SKILL.md", "engines/vercel-dev/skills/vercel-optimize/SKILL.md"],
+      "rules": ["Measure baseline p95/LCP before optimizing."]
+    },
+    {
+      "id": "git-worktrees-branch-finish",
+      "title": "Git Worktrees, Clean Commits & Branch Integration",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": ["git", "worktree", "commit", "merge", "branch", "pull request"],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": ["engines/superpowers/skills/using-git-worktrees/SKILL.md", "engines/superpowers/skills/finishing-a-development-branch/SKILL.md", "engines/softaworks-dev/skills/commit-work/SKILL.md"],
+      "rules": ["Verify full test suite passes on branch before merging."]
+    },
+    {
+      "id": "mobile-react-native",
+      "title": "React Native & Expo Cross-Platform Mobile",
+      "primaryPlaybook": "fullstack-web-nextjs",
+      "keywords": ["react native", "expo", "mobile app", "ios android cross platform"],
+      "templateRefs": ["companions/dev-playbooks/fullstack-web-nextjs.md"],
+      "engineRefs": ["engines/vercel-dev/skills/react-native-skills/SKILL.md", "engines/vercel-dev/skills/composition-patterns/SKILL.md"],
+      "rules": ["Use native navigation primitives and test physical/simulator performance."]
+    }
+  ]
+}

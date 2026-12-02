@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "enginesDir": "skills/super-dev/engines",
+  "lockFile": "sources.lock.json",
+  "watchFile": "UPSTREAM-WATCH.md",
+  "engines": {
+    "superpowers": {
+      "type": "git",
+      "repo": "https://github.com/obra/superpowers.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": ["skills"],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "addyosmani-skills": {
+      "type": "git",
+      "repo": "https://github.com/addyosmani/agent-skills.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": ["skills"],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "waza": {
+      "type": "git",
+      "repo": "https://github.com/tw93/Waza.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": ["skills"],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "vercel-dev": {
+      "type": "git",
+      "repo": "https://github.com/vercel-labs/agent-skills.git",
+      "branch": "main",
+      "license": "NOASSERTION",
+      "sparsePaths": ["skills"],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "supabase-dev": {
+      "type": "git",
+      "repo": "https://github.com/supabase/agent-skills.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": ["skills"],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "cloudflare-dev": {
+      "type": "git",
+      "repo": "https://github.com/cloudflare/skills.git",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "sparsePaths": [
+        "skills/cloudflare",
+        "skills/durable-objects",
+        "skills/frameworks-on-cloudflare",
+        "skills/nextjs-on-cloudflare",
+        "skills/cf-cli",
+        "skills/web-perf",
+        "skills/basin",
+        "skills/k2",
+        "skills/turnstile-spin"
+      ],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "swift-concurrency": {
+      "type": "git",
+      "repo": "https://github.com/AvdLee/Swift-Concurrency-Agent-Skill.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": ["skills/swift-concurrency"],
+      "copies": [{ "from": "skills/swift-concurrency", "to": "." }],
+      "entrySkill": "SKILL.md"
+    },
+    "swiftui-pro": {
+      "type": "git",
+      "repo": "https://github.com/twostraws/SwiftUI-Agent-Skill.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": ["swiftui-pro"],
+      "copies": [{ "from": "swiftui-pro", "to": "." }],
+      "entrySkill": "SKILL.md"
+    },
+    "better-auth": {
+      "type": "git",
+      "repo": "https://github.com/better-auth/skills.git",
+      "branch": "main",
+      "license": "NOASSERTION",
+      "sparsePaths": ["better-auth"],
+      "copies": [{ "from": "better-auth", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "wshobson-dev": {
+      "type": "git",
+      "repo": "https://github.com/wshobson/agents.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": [
+        "plugins/backend-development",
+        "plugins/database-design",
+        "plugins/api-scaffolding",
+        "plugins/cicd-automation",
+        "plugins/cloud-infrastructure",
+        "plugins/developer-essentials"
+      ],
+      "copies": [{ "from": "plugins", "to": "plugins" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "softaworks-dev": {
+      "type": "git",
+      "repo": "https://github.com/softaworks/agent-toolkit.git",
+      "branch": "main",
+      "license": "MIT",
+      "sparsePaths": [
+        "skills/c4-architecture",
+        "skills/database-schema-designer",
+        "skills/commit-work",
+        "skills/dependency-updater",
+        "skills/backend-to-frontend-handoff-docs"
+      ],
+      "copies": [{ "from": "skills", "to": "skills" }],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    }
+  },
+  "trackedRuntimes": {
+    "nextjs": { "repo": "https://github.com/vercel/next.js.git", "branch": "canary", "role": "Full-stack React web framework" },
+    "fastapi": { "repo": "https://github.com/fastapi/fastapi.git", "branch": "master", "role": "Modern async Python API framework" },
+    "bun": { "repo": "https://github.com/oven-sh/bun.git", "branch": "main", "role": "Fast JS/TS runtime, bundler & test runner" },
+    "uv": { "repo": "https://github.com/astral-sh/uv.git", "branch": "main", "role": "Ultra-fast Python package & project manager" },
+    "supabase": { "repo": "https://github.com/supabase/supabase.git", "branch": "master", "role": "Postgres, Auth, Realtime & Storage platform" },
+    "workers-sdk": { "repo": "https://github.com/cloudflare/workers-sdk.git", "branch": "main", "role": "Wrangler & Cloudflare Workers SDK" },
+    "drizzle-orm": { "repo": "https://github.com/drizzle-team/drizzle-orm.git", "branch": "main", "role": "TypeScript SQL ORM for Postgres/SQLite/D1" },
+    "electron": { "repo": "https://github.com/electron/electron.git", "branch": "main", "role": "Cross-platform desktop runtime" },
+    "turborepo": { "repo": "https://github.com/vercel/turborepo.git", "branch": "main", "role": "Monorepo task runner & remote cache" },
+    "vitest": { "repo": "https://github.com/vitest-dev/vitest.git", "branch": "main", "role": "Fast TypeScript/JS unit & integration test framework" }
+  }
+}

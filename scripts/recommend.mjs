@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const SKILL_ROOT = path.join(ROOT, "skills/super-dev");
+const CATALOG_PATH = path.join(SKILL_ROOT, "companions/recommender/catalog.json");
+
+function normalize(str) {
+  return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9:\s/-]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function parseArgs(argv) {
+  const opts = { query: "", json: false, list: false, selfTest: false, help: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--query" || a === "-q") opts.query = argv[++i] || "";
+    else if (a === "--json") opts.json = true;
+    else if (a === "--list") opts.list = true;
+    else if (a === "--self-test") opts.selfTest = true;
+    else if (a === "--help" || a === "-h") opts.help = true;
+    else if (!a.startsWith("-") && !opts.query) opts.query = a;
+  }
+  return opts;
+}
+
+export function recommend(catalog, opts = {}) {
+  const qNorm = normalize(opts.query);
+  const ranked = catalog.archetypes.map((arch) => {
+    let score = 0;
+    const matched = [];
+    for (const kw of arch.keywords || []) {
+      const kwN = normalize(kw);
+      const esc = kwN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (new RegExp(`(?:^|\\s)${esc}(?:$|\\s)`).test(qNorm)) {
+        score += kwN.includes(" ") ? 7 : 4;
+        matched.push(kw);
+      } else if (kwN.length >= 4 && qNorm.includes(kwN)) {
+        score += 2;
+        matched.push(kw);
+      }
+    }
+    return { arch, score, matched };
+  }).sort((a, b) => b.score - a.score);
+
+  const chosen = ranked[0].score > 0 ? ranked[0] : { arch: catalog.archetypes[0], score: 0, matched: [] };
+  const pb = catalog.playbooks[chosen.arch.primaryPlaybook];
+  return {
+    query: opts.query,
+    archetype: { id: chosen.arch.id, title: chosen.arch.title, score: chosen.score, matched: chosen.matched },
+    primaryPlaybook: { id: chosen.arch.primaryPlaybook, ...pb },
+    readFirst: [...new Set(["overrides/preferences.md", pb.file, ...(chosen.arch.templateRefs || [])])],
+    engineRefs: chosen.arch.engineRefs,
+    rules: chosen.arch.rules || [],
+  };
+}
+
+function runSelfTest(catalog) {
+  const errs = [];
+  for (const [id, p] of Object.entries(catalog.playbooks)) {
+    if (!fs.existsSync(path.join(SKILL_ROOT, p.file))) errs.push(`Missing playbook ${id}: ${p.file}`);
+  }
+  for (const a of catalog.archetypes) {
+    for (const r of [...(a.templateRefs || []), ...(a.engineRefs || [])]) {
+      if (!fs.existsSync(path.join(SKILL_ROOT, r))) errs.push(`Missing ref in ${a.id}: ${r}`);
+    }
+  }
+  const probes = [
+    { query: "debug fix bug và viết test TDD", expect: "tdd-systematic-debug" },
+    { query: "review code và refactor cho sạch", expect: "code-review-refactor" },
+    { query: "thiết kế kiến trúc C4 và viết spec", expect: "architecture-c4-spec" },
+    { query: "xây web Next.js React deploy Vercel", expect: "nextjs-react-vercel" },
+    { query: "làm backend FastAPI REST API", expect: "backend-api-fastapi-node" },
+    { query: "thiết kế database Postgres và RLS Supabase", expect: "postgres-supabase-schema" },
+    { query: "cài đặt đăng nhập 2FA Better Auth", expect: "better-auth-setup" },
+    { query: "deploy Cloudflare Workers và Durable Objects D1", expect: "cloudflare-workers-edge" },
+    { query: "code app macOS SwiftUI MenuBarExtra T-App", expect: "swiftui-macos-ios-native" },
+    { query: "đóng gói Electron desktop app dmg codesign", expect: "electron-desktop-packaging" },
+    { query: "tạo pipeline GitHub Actions CI/CD Docker", expect: "cicd-cloud-deployment" },
+    { query: "tối ưu tốc độ LCP Core Web Vitals", expect: "web-perf-optimization" },
+  ];
+  for (const p of probes) {
+    const out = recommend(catalog, p);
+    if (out.archetype.id !== p.expect) errs.push(`Probe "${p.query}" expected ${p.expect}, got ${out.archetype.id}`);
+  }
+  if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
+  console.log(`Recommender self-test passed: ${Object.keys(catalog.playbooks).length} playbooks, ${catalog.archetypes.length} archetypes, ${probes.length} probes verified.`);
+}
+
+const isEntry = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isEntry) {
+  const opts = parseArgs(process.argv.slice(2));
+  const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
+  if (opts.help) { console.log("Usage: super-dev-recommend [--query \"...\"] [--json] [--list] [--self-test]"); process.exit(0); }
+  if (opts.selfTest) runSelfTest(catalog);
+  else if (opts.list) {
+    for (const a of catalog.archetypes) console.log(`  - ${a.id.padEnd(28)} -> ${a.primaryPlaybook}`);
+  } else {
+    const res = recommend(catalog, opts);
+    if (opts.json) console.log(JSON.stringify(res, null, 2));
+    else {
+      console.log(`=== super-dev Recommendation ===\nArchetype: ${res.archetype.title} (${res.archetype.id})\nPlaybook:  ${res.primaryPlaybook.file}\nReadFirst:`);
+      for (const f of [...res.readFirst, ...res.engineRefs]) console.log(`  - ${f}`);
+    }
+  }
+}
