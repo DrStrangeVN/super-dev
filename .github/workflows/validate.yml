@@ -10,3 +10,4 @@ jobs:
       - run: |
           node scripts/sync.mjs --validate
           node scripts/recommend.mjs --self-test
+          node scripts/inspect.mjs --self-test

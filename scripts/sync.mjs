@@ -276,7 +276,7 @@ function validateRepo(manifest) {
   for (const sh of ["install.sh", "update.sh", "doctor.sh"]) {
     try { run("bash", ["-n", path.join(ROOT, "scripts", sh)]); } catch (e) { errors.push(`Bash check failed ${sh}: ${e.message}`); }
   }
-  for (const js of ["sync.mjs", "recommend.mjs"]) {
+  for (const js of ["sync.mjs", "recommend.mjs", "inspect.mjs"]) {
     try { run(process.execPath, ["--check", path.join(ROOT, "scripts", js)]); } catch (e) { errors.push(`Node check failed ${js}: ${e.message}`); }
   }
   if (errors.length > 0) {

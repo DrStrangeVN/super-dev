@@ -134,6 +134,42 @@
       "templateRefs": ["companions/dev-playbooks/fullstack-web-nextjs.md"],
       "engineRefs": ["engines/vercel-dev/skills/react-native-skills/SKILL.md", "engines/vercel-dev/skills/composition-patterns/SKILL.md"],
       "rules": ["Use native navigation primitives and test physical/simulator performance."]
+    },
+    {
+      "id": "python-fastapi-uv",
+      "title": "Modern Python Backend (FastAPI, Async Pydantic, uv & ruff)",
+      "primaryPlaybook": "backend-api-postgres",
+      "keywords": ["fastapi python", "fastapi", "python", "uv", "ruff", "pydantic", "pytest", "async api"],
+      "templateRefs": ["companions/dev-playbooks/backend-api-postgres.md"],
+      "engineRefs": ["engines/wshobson-dev/plugins/api-scaffolding/skills/fastapi-templates/SKILL.md", "engines/wshobson-dev/plugins/backend-development/skills/temporal-python-testing/SKILL.md"],
+      "rules": ["Manage deps with uv and type-check cleanly."]
+    },
+    {
+      "id": "monorepo-turborepo",
+      "title": "Monorepo Architecture, Turborepo Caching & Package Boundaries",
+      "primaryPlaybook": "fullstack-web-nextjs",
+      "keywords": ["turborepo", "monorepo", "workspace", "pnpm", "nx", "bazel", "package boundary"],
+      "templateRefs": ["companions/dev-playbooks/fullstack-web-nextjs.md"],
+      "engineRefs": ["engines/wshobson-dev/plugins/developer-essentials/skills/monorepo-management/SKILL.md", "engines/wshobson-dev/plugins/developer-essentials/skills/turborepo-caching/SKILL.md"],
+      "rules": ["Keep internal shared packages clean with explicit exports."]
+    },
+    {
+      "id": "db-migration-zero-downtime",
+      "title": "PostgreSQL Indexing, Query Tuning & Zero-Downtime Migrations",
+      "primaryPlaybook": "backend-api-postgres",
+      "keywords": ["zero downtime", "zero downtime migration", "sql query", "query index", "explain analyze", "sql optimization"],
+      "templateRefs": ["companions/dev-playbooks/backend-api-postgres.md"],
+      "engineRefs": ["engines/wshobson-dev/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md", "engines/wshobson-dev/plugins/database-design/skills/postgresql-table-design/SKILL.md"],
+      "rules": ["Always run additive schema changes before cutover."]
+    },
+    {
+      "id": "accessibility-observability",
+      "title": "Accessibility Engineering (WCAG) & Production Observability",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": ["accessibility", "wcag", "observability", "logging", "telemetry", "tracing", "monitoring"],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": ["engines/addyosmani-skills/skills/accessibility-engineering/SKILL.md", "engines/addyosmani-skills/skills/observability-and-instrumentation/SKILL.md"],
+      "rules": ["Instrument structured correlation IDs and audit keyboard focus."]
     }
   ]
 }

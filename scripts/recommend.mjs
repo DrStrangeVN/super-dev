@@ -80,6 +80,10 @@ function runSelfTest(catalog) {
     { query: "đóng gói Electron desktop app dmg codesign", expect: "electron-desktop-packaging" },
     { query: "tạo pipeline GitHub Actions CI/CD Docker", expect: "cicd-cloud-deployment" },
     { query: "tối ưu tốc độ LCP Core Web Vitals", expect: "web-perf-optimization" },
+    { query: "code python FastAPI với uv và pytest", expect: "python-fastapi-uv" },
+    { query: "cấu hình Turborepo monorepo caching", expect: "monorepo-turborepo" },
+    { query: "tối ưu SQL query index zero downtime migration", expect: "db-migration-zero-downtime" },
+    { query: "kiểm tra accessibility WCAG và observability tracing", expect: "accessibility-observability" },
   ];
   for (const p of probes) {
     const out = recommend(catalog, p);

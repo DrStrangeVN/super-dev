@@ -10,7 +10,7 @@ One engineering hub across **Architecture & TDD**, **Next.js / React / Vercel**,
 ## Rule 0 — Progressive Disclosure
 
 1. Read `overrides/preferences.md`.
-2. Run `super-dev-recommend --query "<engineering task>"`.
+2. Inspect target codebase (`super-dev-inspect /path/to/repo`) or route by query (`super-dev-recommend --query "<engineering task>"`).
 3. Read ONLY the returned playbook + 1–3 exact engine `SKILL.md` files below.
 
 ## 6-Lane Quick Routing
@@ -28,4 +28,4 @@ One engineering hub across **Architecture & TDD**, **Next.js / React / Vercel**,
 - UI tokens/Glass aesthetics → `super-ui` · Icons/SVG → `super-visual` · Security/RLS audit → `super-sec` · Browser/MCP/Automation → `super-auto`
 
 ## CLI
-`super-dev-recommend --query "..."` · `super-dev-doctor` · `super-dev-update --sync` · `super-dev-sync --validate`
+`super-dev-inspect <repo>` · `super-dev-recommend --query "..."` · `super-dev-doctor` · `super-dev-update --sync` · `super-dev-sync --validate`
