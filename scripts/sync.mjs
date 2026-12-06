@@ -310,6 +310,16 @@ function main() {
     const sorted = {};
     for (const k of Object.keys(nextEngines).sort()) sorted[k] = nextEngines[k];
     const trackedRuntimes = onlyEngine ? existingLock.trackedRuntimes || {} : syncTrackedRuntimes(manifest.trackedRuntimes);
+    const unchanged =
+      !onlyEngine &&
+      Boolean(existingLock.updatedAt) &&
+      fs.existsSync(path.join(ROOT, manifest.watchFile || "UPSTREAM-WATCH.md")) &&
+      JSON.stringify({ engines: sorted, trackedRuntimes }) ===
+        JSON.stringify({ engines: existingLock.engines || {}, trackedRuntimes: existingLock.trackedRuntimes || {} });
+    if (unchanged) {
+      console.log(`All engines & tracked runtimes unchanged; keeping existing ${path.relative(ROOT, lockPath)} and UPSTREAM-WATCH.md.`);
+      return;
+    }
     const lockPayload = { schemaVersion: 1, updatedAt: new Date().toISOString(), engines: sorted, trackedRuntimes };
     fs.writeFileSync(lockPath, JSON.stringify(lockPayload, null, 2) + "\n", "utf8");
     writeUpstreamWatch(manifest, lockPayload);
