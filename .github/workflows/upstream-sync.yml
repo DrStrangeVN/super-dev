@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   sync:
@@ -25,20 +24,15 @@ jobs:
           node scripts/sync.mjs --validate
           node scripts/recommend.mjs --self-test
           node scripts/inspect.mjs --self-test
-      - name: Check changes
-        id: changes
+      - name: Commit & push if changed
         run: |
-          if [ -n "$(git status --porcelain)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
-      - name: Open or update sync PR
-        if: steps.changes.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B chore/upstream-sync
-          git add -A
-          git commit -m "chore: sync upstream super-dev engines"
-          git push -f origin chore/upstream-sync
-          PR_NUM=$(gh pr list --head chore/upstream-sync --state open --json number --jq '.[0].number // empty')
-          if [ -n "$PR_NUM" ]; then gh pr edit "$PR_NUM" --body "Automated upstream sync for super-dev."; else gh pr create --base main --head chore/upstream-sync --title "chore: sync upstream super-dev engines" --body "Automated upstream sync for super-dev."; fi
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: sync upstream super-dev engines"
+            git pull --rebase origin main || true
+            git push origin main
+          else
+            echo "No upstream changes."
+          fi
