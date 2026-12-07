@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-06T16:40:39.798Z",
+  "updatedAt": "2026-12-07T01:32:42.786Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -118,7 +118,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "b4928cbc25057180b02c94720de2bb0a50edcdf2"
+      "sha": "335667496fa942ef9ffb0ec90f276f7d1bdb1c68"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -142,7 +142,7 @@
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "ca9ff35a686287efae6da7cda477239f1a14cdff"
+      "sha": "0057522a0880c342522f59570ebb40b94567a625"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
@@ -172,7 +172,7 @@
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "4e2992a00ebaf2e3eff394de3449de7e79c9df37"
+      "sha": "83eeeca505bbec436c30651ea37650467c27a349"
     }
   }
 }
