@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T01:32:43.792Z",
+  "updatedAt": "2026-12-08T19:52:06.996Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -28,8 +28,8 @@
       "license": "Apache-2.0",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
-      "commitDate": "2026-12-02T14:39:46-08:00",
+      "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "commitDate": "2026-12-08T13:05:54Z",
       "fileCount": 178
     },
     "softaworks-dev": {
@@ -108,8 +108,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "e66c24f24d475dff3d34cc3042038b4003ced44e",
-      "commitDate": "2026-12-02T09:59:18-05:00",
+      "sha": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "commitDate": "2026-12-08T11:59:09-05:00",
       "fileCount": 117
     }
   },
@@ -118,7 +118,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "81c4a3513d266f8274a98d46de04795f49694475"
+      "sha": "ff812d42052bc5fece7521cff1965320f5f638a5"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -130,7 +130,7 @@
       "repo": "https://github.com/electron/electron.git",
       "branch": "main",
       "role": "Cross-platform desktop runtime",
-      "sha": "77309b1d0dd1de76d55fc4de23af8911a6a35453"
+      "sha": "18ddf2ac6540585dd71c145e4f378937b5bdcbb6"
     },
     "fastapi": {
       "repo": "https://github.com/fastapi/fastapi.git",
@@ -142,13 +142,13 @@
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "a2f43747c48de4711b1f232c5fa8bbf2b72d4b4f"
+      "sha": "1fd190940325eb0e1b4037d82c397ae8096bd308"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "1820628ecec3069a4957233636425373e98c2314"
+      "sha": "a585908c99551bd3f63efc1e0378104f0aa76201"
     },
     "turborepo": {
       "repo": "https://github.com/vercel/turborepo.git",
@@ -160,19 +160,19 @@
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "5d50c01f2ea3066f698cc7b138863955ebf1ed9e"
+      "sha": "bb710c9be5cf80211b8d19065534bbc437471993"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
       "branch": "main",
       "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "a176097d0b7119f78aa8d9a3013049e63b097f60"
+      "sha": "78e71d483c5bb5941fce4366189add6b7fab59cb"
     },
     "workers-sdk": {
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "5719ac1f935cccc5e6c52276a6d1ad9d2ae9c3da"
+      "sha": "76cde5665573d0089801c0bc734e18d5688ff847"
     }
   }
 }
