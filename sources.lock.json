@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T19:52:06.996Z",
+  "updatedAt": "2026-12-09T01:32:05.007Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -118,7 +118,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "ff812d42052bc5fece7521cff1965320f5f638a5"
+      "sha": "e18a7d6bcba9aeeacd86729cba45e8f69ca4fa1b"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -130,31 +130,31 @@
       "repo": "https://github.com/electron/electron.git",
       "branch": "main",
       "role": "Cross-platform desktop runtime",
-      "sha": "18ddf2ac6540585dd71c145e4f378937b5bdcbb6"
+      "sha": "6e002f8269d13e13b15b609983c2aade813b6a0f"
     },
     "fastapi": {
       "repo": "https://github.com/fastapi/fastapi.git",
       "branch": "master",
       "role": "Modern async Python API framework",
-      "sha": "0124309edd2a59c8413716739e267c4f4e6e2d14"
+      "sha": "23f37aecf66e23d027c0603f9f04b40a400b9f1b"
     },
     "nextjs": {
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "1fd190940325eb0e1b4037d82c397ae8096bd308"
+      "sha": "c9d0a003f035b84a5f486bca127160a2abc89fa3"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "a585908c99551bd3f63efc1e0378104f0aa76201"
+      "sha": "3abaa60e726923d2db9cb21ed668478c34c59e2c"
     },
     "turborepo": {
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "3af5e977a3d47d357e170a3413dadc1d1e2898a3"
+      "sha": "e3830da0fa9e16189981e5e2b030c0909ecead2e"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
@@ -172,7 +172,7 @@
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "76cde5665573d0089801c0bc734e18d5688ff847"
+      "sha": "14ca563559fa62880d484b8d3af8602241940e1e"
     }
   }
 }
