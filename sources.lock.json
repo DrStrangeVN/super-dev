@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T00:56:19.651Z",
+  "updatedAt": "2026-12-12T23:28:17.988Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -108,8 +108,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "commitDate": "2026-12-08T11:59:09-05:00",
+      "sha": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "commitDate": "2026-12-12T10:42:04-05:00",
       "fileCount": 117
     }
   },
@@ -118,7 +118,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "379e8ceefadd3ad9666c7497e0529d2d2e0a96c3"
+      "sha": "7a094a81a5f0d69fcdac8010a02eb81ef3b46672"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -142,7 +142,7 @@
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "1ec8ddf68d3afdb0da2a46a1c0c6d31edfa5882e"
+      "sha": "8d1eda551d448e86d79673a4b50f77bb3eecebb6"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
@@ -154,19 +154,19 @@
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "796edd2d87474411a769e2fe2d2760a24de96302"
+      "sha": "b4e5834a00ea00cabe137e3ddcf16a1eca3885d1"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "02f0d85f2358964a18114c08cb2260cc06684c43"
+      "sha": "4beab086383cda16c11141168a697f9ef11197db"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
       "branch": "main",
       "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "36cd20e0f78841e76ad44ab5a8f78c02ad1301d4"
+      "sha": "6b747fc286a25ffdabb799b0f977783cc29865b9"
     },
     "workers-sdk": {
       "repo": "https://github.com/cloudflare/workers-sdk.git",
