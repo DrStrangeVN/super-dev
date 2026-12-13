@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T23:28:17.988Z",
+  "updatedAt": "2026-12-13T23:18:31.630Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -118,7 +118,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "7a094a81a5f0d69fcdac8010a02eb81ef3b46672"
+      "sha": "0def272d71032deb17a2794a5daba81e24515451"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -142,25 +142,25 @@
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "8d1eda551d448e86d79673a4b50f77bb3eecebb6"
+      "sha": "b0abec7d331dc3bd8de1f705e87b843cf161bd2d"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "6cf74b7e208c3682e80d6fc0046357675a48177d"
+      "sha": "342e6e2af614f4b43a7347bd36d7195706cb86ef"
     },
     "turborepo": {
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "b4e5834a00ea00cabe137e3ddcf16a1eca3885d1"
+      "sha": "19f642ac8796e839d04197803f25533ae2a131f2"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "4beab086383cda16c11141168a697f9ef11197db"
+      "sha": "ef6938584465a296df0ea5bd901147747e274411"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
