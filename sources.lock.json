@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13T23:18:31.630Z",
+  "updatedAt": "2026-12-15T04:11:30.669Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -28,8 +28,8 @@
       "license": "Apache-2.0",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939",
-      "commitDate": "2026-12-08T13:05:54Z",
+      "sha": "26a7b484ceb2a820a38febe110d190e8cefc7913",
+      "commitDate": "2026-12-14T13:20:07Z",
       "fileCount": 178
     },
     "softaworks-dev": {
@@ -68,8 +68,8 @@
       "license": "MIT",
       "entrySkill": "SKILL.md",
       "branch": "main",
-      "sha": "3b1580d8398e0b5408b3bf0bada0e941a1cfc642",
-      "commitDate": "2026-11-06T08:11:43Z",
+      "sha": "73194a07a3f1ae43bcd0a2c985a9c49c0a8d371f",
+      "commitDate": "2026-12-14T12:32:51Z",
       "fileCount": 18
     },
     "swiftui-pro": {
@@ -108,8 +108,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
-      "commitDate": "2026-12-12T10:42:04-05:00",
+      "sha": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "commitDate": "2026-12-14T12:34:46-05:00",
       "fileCount": 117
     }
   },
@@ -118,7 +118,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "0def272d71032deb17a2794a5daba81e24515451"
+      "sha": "e43de7392bd00db0bbc8bf664b494b706e0930c6"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -130,49 +130,49 @@
       "repo": "https://github.com/electron/electron.git",
       "branch": "main",
       "role": "Cross-platform desktop runtime",
-      "sha": "d68d43e19e9024127e0ad4d327b2db755a77053f"
+      "sha": "f23f68dc5bc61ac3755da83e5bf7fe72bae6ab62"
     },
     "fastapi": {
       "repo": "https://github.com/fastapi/fastapi.git",
       "branch": "master",
       "role": "Modern async Python API framework",
-      "sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229"
+      "sha": "37949d8ed5ff3be17e3ef776e8dd41f991707001"
     },
     "nextjs": {
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "b0abec7d331dc3bd8de1f705e87b843cf161bd2d"
+      "sha": "629bd4abd26619f757f25292b07ea78e60e2298b"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "342e6e2af614f4b43a7347bd36d7195706cb86ef"
+      "sha": "8e76786a520881526d66800069abce44c9533f1a"
     },
     "turborepo": {
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "19f642ac8796e839d04197803f25533ae2a131f2"
+      "sha": "9e55bd311a5424c566d0c82a18a3951c48cdb9a9"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "ef6938584465a296df0ea5bd901147747e274411"
+      "sha": "5c61cc9be6c348c56bee442000bfec19e3cc8e8c"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
       "branch": "main",
       "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "6b747fc286a25ffdabb799b0f977783cc29865b9"
+      "sha": "25fee541c9b98a55f5ec622862b87641b4e40d30"
     },
     "workers-sdk": {
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "4bdaacb4b8dd9ed85df1b3b2ff3653758be82178"
+      "sha": "543be9ccedde30b2691677ee6ae77717d2f24d2d"
     }
   }
 }
