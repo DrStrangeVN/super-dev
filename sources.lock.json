@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-16T02:49:12.926Z",
+  "updatedAt": "2026-12-16T03:11:56.321Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -58,8 +58,8 @@
       "license": "Apache-2.0",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939",
-      "commitDate": "2026-12-08T13:05:54Z",
+      "sha": "26a7b484ceb2a820a38febe110d190e8cefc7913",
+      "commitDate": "2026-12-14T13:20:07Z",
       "fileCount": 178
     },
     "google-official": {
@@ -128,8 +128,8 @@
       "license": "MIT",
       "entrySkill": "SKILL.md",
       "branch": "main",
-      "sha": "3b1580d8398e0b5408b3bf0bada0e941a1cfc642",
-      "commitDate": "2026-11-06T08:11:43Z",
+      "sha": "73194a07a3f1ae43bcd0a2c985a9c49c0a8d371f",
+      "commitDate": "2026-12-14T12:32:51Z",
       "fileCount": 18
     },
     "swiftui-pro": {
@@ -168,84 +168,12 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
-      "commitDate": "2026-12-12T10:42:04-05:00",
+      "sha": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "commitDate": "2026-12-14T12:34:46-05:00",
       "fileCount": 117
     }
   },
   "trackedRuntimes": {
-    "bun": {
-      "repo": "https://github.com/oven-sh/bun.git",
-      "branch": "main",
-      "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "7a1fb1714f7d8ace8349ae0ed1cfb41f033721dd"
-    },
-    "drizzle-orm": {
-      "repo": "https://github.com/drizzle-team/drizzle-orm.git",
-      "branch": "main",
-      "role": "TypeScript SQL ORM for Postgres/SQLite/D1",
-      "sha": "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d"
-    },
-    "electron": {
-      "repo": "https://github.com/electron/electron.git",
-      "branch": "main",
-      "role": "Cross-platform desktop runtime",
-      "sha": "d68d43e19e9024127e0ad4d327b2db755a77053f"
-    },
-    "fastapi": {
-      "repo": "https://github.com/fastapi/fastapi.git",
-      "branch": "master",
-      "role": "Modern async Python API framework",
-      "sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229"
-    },
-    "nextjs": {
-      "repo": "https://github.com/vercel/next.js.git",
-      "branch": "canary",
-      "role": "Full-stack React web framework",
-      "sha": "8556743b21c0b2125a98d677a08a0615a6edcf20"
-    },
-    "supabase": {
-      "repo": "https://github.com/supabase/supabase.git",
-      "branch": "master",
-      "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "342e6e2af614f4b43a7347bd36d7195706cb86ef"
-    },
-    "turborepo": {
-      "repo": "https://github.com/vercel/turborepo.git",
-      "branch": "main",
-      "role": "Monorepo task runner & remote cache",
-      "sha": "55a918dff0188a4176579bd45583e581af2de55f"
-    },
-    "uv": {
-      "repo": "https://github.com/astral-sh/uv.git",
-      "branch": "main",
-      "role": "Ultra-fast Python package & project manager",
-      "sha": "1650d94aaf4f12866cf3e2e70c6ea411bfb20324"
-    },
-    "vitest": {
-      "repo": "https://github.com/vitest-dev/vitest.git",
-      "branch": "main",
-      "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "6b747fc286a25ffdabb799b0f977783cc29865b9"
-    },
-    "workers-sdk": {
-      "repo": "https://github.com/cloudflare/workers-sdk.git",
-      "branch": "main",
-      "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "4bdaacb4b8dd9ed85df1b3b2ff3653758be82178"
-    },
-    "greenlight": {
-      "repo": "https://github.com/RevylAI/greenlight.git",
-      "branch": "main",
-      "role": "Pre-submission Go CLI scanner for App Store & Google Play (code + IPA/APK/AAB)",
-      "sha": "fcb36e395bd4ae20448f2535382baecba9396fd9"
-    },
-    "the-last-mile": {
-      "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
-      "branch": "main",
-      "role": "End-to-end App Store & Google Play shipping workflow skills",
-      "sha": "ba651d72bc8432b21c526e8a40759ee093bf0987"
-    },
     "app-paywall-pilot": {
       "repo": "https://github.com/Nikolai-Iakubovskii/app-paywall-pilot.git",
       "branch": "main",
@@ -257,6 +185,78 @@
       "branch": "main",
       "role": "Unified App Store Connect & Google Play Console MCP server",
       "sha": "9d52fb86a3deea4043db5462fa7636c2c78c1ef4"
+    },
+    "bun": {
+      "repo": "https://github.com/oven-sh/bun.git",
+      "branch": "main",
+      "role": "Fast JS/TS runtime, bundler & test runner",
+      "sha": "e43de7392bd00db0bbc8bf664b494b706e0930c6"
+    },
+    "drizzle-orm": {
+      "repo": "https://github.com/drizzle-team/drizzle-orm.git",
+      "branch": "main",
+      "role": "TypeScript SQL ORM for Postgres/SQLite/D1",
+      "sha": "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d"
+    },
+    "electron": {
+      "repo": "https://github.com/electron/electron.git",
+      "branch": "main",
+      "role": "Cross-platform desktop runtime",
+      "sha": "f23f68dc5bc61ac3755da83e5bf7fe72bae6ab62"
+    },
+    "fastapi": {
+      "repo": "https://github.com/fastapi/fastapi.git",
+      "branch": "master",
+      "role": "Modern async Python API framework",
+      "sha": "37949d8ed5ff3be17e3ef776e8dd41f991707001"
+    },
+    "greenlight": {
+      "repo": "https://github.com/RevylAI/greenlight.git",
+      "branch": "main",
+      "role": "Pre-submission Go CLI scanner for App Store & Google Play (code + IPA/APK/AAB)",
+      "sha": "fcb36e395bd4ae20448f2535382baecba9396fd9"
+    },
+    "nextjs": {
+      "repo": "https://github.com/vercel/next.js.git",
+      "branch": "canary",
+      "role": "Full-stack React web framework",
+      "sha": "629bd4abd26619f757f25292b07ea78e60e2298b"
+    },
+    "supabase": {
+      "repo": "https://github.com/supabase/supabase.git",
+      "branch": "master",
+      "role": "Postgres, Auth, Realtime & Storage platform",
+      "sha": "8e76786a520881526d66800069abce44c9533f1a"
+    },
+    "the-last-mile": {
+      "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
+      "branch": "main",
+      "role": "End-to-end App Store & Google Play shipping workflow skills",
+      "sha": "ba651d72bc8432b21c526e8a40759ee093bf0987"
+    },
+    "turborepo": {
+      "repo": "https://github.com/vercel/turborepo.git",
+      "branch": "main",
+      "role": "Monorepo task runner & remote cache",
+      "sha": "9e55bd311a5424c566d0c82a18a3951c48cdb9a9"
+    },
+    "uv": {
+      "repo": "https://github.com/astral-sh/uv.git",
+      "branch": "main",
+      "role": "Ultra-fast Python package & project manager",
+      "sha": "5c61cc9be6c348c56bee442000bfec19e3cc8e8c"
+    },
+    "vitest": {
+      "repo": "https://github.com/vitest-dev/vitest.git",
+      "branch": "main",
+      "role": "Fast TypeScript/JS unit & integration test framework",
+      "sha": "25fee541c9b98a55f5ec622862b87641b4e40d30"
+    },
+    "workers-sdk": {
+      "repo": "https://github.com/cloudflare/workers-sdk.git",
+      "branch": "main",
+      "role": "Wrangler & Cloudflare Workers SDK",
+      "sha": "543be9ccedde30b2691677ee6ae77717d2f24d2d"
     }
   }
 }
