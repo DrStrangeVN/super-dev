@@ -31,7 +31,7 @@ fi
 
 BIN_DIR="$REAL_HOME/.local/bin"
 mkdir -p "$BIN_DIR"
-for cmd in recommend:node inspect:node doctor:bash update:bash sync:node; do
+for cmd in recommend:node inspect:node store-check:node doctor:bash update:bash sync:node; do
   sub="${cmd%%:*}"
   ext="mjs"; [ "$sub" = "doctor" ] || [ "$sub" = "update" ] && ext="sh"
   runner="${cmd##*:}"

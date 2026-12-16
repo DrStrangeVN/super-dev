@@ -13,3 +13,9 @@
 | `better-auth` | https://github.com/better-auth/skills | Upstream Notice |
 | `wshobson-dev` | https://github.com/wshobson/agents | MIT |
 | `softaworks-dev` | https://github.com/softaworks/agent-toolkit | MIT |
+| `google-official` | https://github.com/google/skills | Apache-2.0 |
+| `app-store-compliance` | https://github.com/mjmirza/app-store-compliance | LicenseRef-OpenRoots-ORA-2.3 |
+| `app-store-preflight` | https://github.com/truongduy2611/app-store-preflight-skills | MIT |
+| `mobile-app-shipping` | https://github.com/dursunyartasi/app-store-review-playbook | MIT |
+| `app-store-review-check` | https://github.com/furkancingoz/app-store-review-skill | MIT |
+| `storevet` | https://github.com/egg3552/StoreVet | MIT |

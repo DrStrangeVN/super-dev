@@ -134,6 +134,104 @@
       "copies": [{ "from": "skills", "to": "skills" }],
       "generateIndex": true,
       "entrySkill": "INDEX.md"
+    },
+    "google-official": {
+      "type": "git",
+      "repo": "https://github.com/google/skills.git",
+      "branch": "main",
+      "license": "Apache-2.0",
+      "sparsePaths": [
+        "skills/developers/finding-google-skills",
+        "skills/developers/retrieving-developer-knowledge",
+        "skills/identity/sign-in-with-google-web"
+      ],
+      "copies": [
+        { "from": "skills/developers", "to": "developers" },
+        { "from": "skills/identity", "to": "identity" }
+      ],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "app-store-compliance": {
+      "type": "git",
+      "repo": "https://github.com/mjmirza/app-store-compliance.git",
+      "branch": "main",
+      "license": "LicenseRef-OpenRoots-ORA-2.3",
+      "sparsePaths": [
+        "skills/app-store-compliance",
+        "docs",
+        "data",
+        "templates",
+        "agent-os/hooks"
+      ],
+      "copies": [
+        { "from": "skills/app-store-compliance", "to": "skills/app-store-compliance" },
+        { "from": "docs", "to": "docs" },
+        { "from": "data", "to": "data" },
+        { "from": "templates", "to": "templates" },
+        { "from": "agent-os/hooks", "to": "hooks" }
+      ],
+      "generateIndex": true,
+      "entrySkill": "INDEX.md"
+    },
+    "app-store-preflight": {
+      "type": "git",
+      "repo": "https://github.com/truongduy2611/app-store-preflight-skills.git",
+      "branch": "main",
+      "license": "MIT",
+      "copies": [
+        { "from": "SKILL.md", "to": "SKILL.md" },
+        { "from": "references", "to": "references" },
+        { "from": "LICENSE", "to": "LICENSE" }
+      ],
+      "entrySkill": "SKILL.md"
+    },
+    "mobile-app-shipping": {
+      "type": "git",
+      "repo": "https://github.com/dursunyartasi/app-store-review-playbook.git",
+      "branch": "main",
+      "license": "MIT",
+      "excludeDirs": [
+        "references/de",
+        "references/es",
+        "references/fr",
+        "references/pt-BR",
+        "references/ru",
+        "references/tr",
+        "references/zh-CN"
+      ],
+      "copies": [
+        { "from": "SKILL.md", "to": "SKILL.md" },
+        { "from": "references", "to": "references" },
+        { "from": "LICENSE", "to": "LICENSE" }
+      ],
+      "entrySkill": "SKILL.md"
+    },
+    "app-store-review-check": {
+      "type": "git",
+      "repo": "https://github.com/furkancingoz/app-store-review-skill.git",
+      "branch": "main",
+      "license": "MIT",
+      "excludeDirs": [".cursor", ".github", "assets"],
+      "copies": [
+        { "from": "SKILL.md", "to": "SKILL.md" },
+        { "from": "references", "to": "references" },
+        { "from": "scripts", "to": "scripts" },
+        { "from": "LICENSE", "to": "LICENSE" }
+      ],
+      "entrySkill": "SKILL.md"
+    },
+    "storevet": {
+      "type": "git",
+      "repo": "https://github.com/egg3552/StoreVet.git",
+      "branch": "main",
+      "license": "MIT",
+      "copies": [
+        { "from": "SKILL.md", "to": "SKILL.md" },
+        { "from": "references", "to": "references" },
+        { "from": "LICENSE", "to": "LICENSE" }
+      ],
+      "entrySkill": "SKILL.md"
     }
   },
   "trackedRuntimes": {
@@ -146,6 +244,10 @@
     "drizzle-orm": { "repo": "https://github.com/drizzle-team/drizzle-orm.git", "branch": "main", "role": "TypeScript SQL ORM for Postgres/SQLite/D1" },
     "electron": { "repo": "https://github.com/electron/electron.git", "branch": "main", "role": "Cross-platform desktop runtime" },
     "turborepo": { "repo": "https://github.com/vercel/turborepo.git", "branch": "main", "role": "Monorepo task runner & remote cache" },
-    "vitest": { "repo": "https://github.com/vitest-dev/vitest.git", "branch": "main", "role": "Fast TypeScript/JS unit & integration test framework" }
+    "vitest": { "repo": "https://github.com/vitest-dev/vitest.git", "branch": "main", "role": "Fast TypeScript/JS unit & integration test framework" },
+    "greenlight": { "repo": "https://github.com/RevylAI/greenlight.git", "branch": "main", "role": "Pre-submission Go CLI scanner for App Store & Google Play (code + IPA/APK/AAB)" },
+    "the-last-mile": { "repo": "https://github.com/namedtoaster/The-Last-Mile.git", "branch": "main", "role": "End-to-end App Store & Google Play shipping workflow skills" },
+    "app-paywall-pilot": { "repo": "https://github.com/Nikolai-Iakubovskii/app-paywall-pilot.git", "branch": "main", "role": "App Store & Google Play compliant subscription paywall framework" },
+    "app-publish-mcp": { "repo": "https://github.com/mikusnuz/app-publish-mcp.git", "branch": "main", "role": "Unified App Store Connect & Google Play Console MCP server" }
   }
 }

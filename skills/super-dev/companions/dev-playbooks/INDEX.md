@@ -8,3 +8,4 @@
 | `macos-ios-swift-tapp` | Swift 6 strict concurrency, SwiftUI Pro, Xcode & MenuBarExtra apps | [macos-ios-swift-tapp.md](macos-ios-swift-tapp.md) |
 | `electron-desktop-app` | Secure Electron IPC/Preload, auto-updater, notarization & packaging | [electron-desktop-app.md](electron-desktop-app.md) |
 | `tdd-debug-refactor-qa` | Brainstorming/Specs, TDD, systematic debugging, C4/ADR & code review | [tdd-debug-refactor-qa.md](tdd-debug-refactor-qa.md) |
+| `app-store-google-play-compliance` | Apple App Store & Google Play pre-submission audit, 2026–2027 deadlines, rejection traps & appeal recovery | [app-store-google-play-compliance.md](app-store-google-play-compliance.md) |

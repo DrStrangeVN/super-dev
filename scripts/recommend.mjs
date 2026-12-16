@@ -84,6 +84,9 @@ function runSelfTest(catalog) {
     { query: "cấu hình Turborepo monorepo caching", expect: "monorepo-turborepo" },
     { query: "tối ưu SQL query index zero downtime migration", expect: "db-migration-zero-downtime" },
     { query: "kiểm tra accessibility WCAG và observability tracing", expect: "accessibility-observability" },
+    { query: "tích hợp đăng nhập Google Sign In GIS One Tap và tra cứu Google Developer Knowledge", expect: "google-official-docs-auth" },
+    { query: "kiểm tra app trước khi lên App Store và Google Play compliance preflight", expect: "store-pre-submission-compliance" },
+    { query: "app bị từ chối App Store guideline 4.3 spam cách kháng cáo Resolution Center", expect: "store-rejection-recovery" },
   ];
   for (const p of probes) {
     const out = recommend(catalog, p);

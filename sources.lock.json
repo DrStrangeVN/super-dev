@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T00:49:33.776Z",
+  "updatedAt": "2026-12-16T02:49:12.926Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -11,6 +11,36 @@
       "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "commitDate": "2026-12-02T21:46:18-08:00",
       "fileCount": 56
+    },
+    "app-store-compliance": {
+      "type": "git",
+      "repo": "https://github.com/mjmirza/app-store-compliance.git",
+      "license": "LicenseRef-OpenRoots-ORA-2.3",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "ad37ccff08d6aeb3d0eb7eeb8ab4e8145412eade",
+      "commitDate": "2026-12-04T16:03:47+01:00",
+      "fileCount": 48
+    },
+    "app-store-preflight": {
+      "type": "git",
+      "repo": "https://github.com/truongduy2611/app-store-preflight-skills.git",
+      "license": "MIT",
+      "entrySkill": "SKILL.md",
+      "branch": "main",
+      "sha": "cfd9c73577300f9310ca892fefd38fbe1abd73cb",
+      "commitDate": "2026-10-17T16:21:34+07:00",
+      "fileCount": 29
+    },
+    "app-store-review-check": {
+      "type": "git",
+      "repo": "https://github.com/furkancingoz/app-store-review-skill.git",
+      "license": "MIT",
+      "entrySkill": "SKILL.md",
+      "branch": "main",
+      "sha": "c388ce818f4b3cac8fa9b1c7965db2e4b56ea571",
+      "commitDate": "2026-12-12T17:20:26+03:00",
+      "fileCount": 11
     },
     "better-auth": {
       "type": "git",
@@ -32,6 +62,26 @@
       "commitDate": "2026-12-08T13:05:54Z",
       "fileCount": 178
     },
+    "google-official": {
+      "type": "git",
+      "repo": "https://github.com/google/skills.git",
+      "license": "Apache-2.0",
+      "entrySkill": "INDEX.md",
+      "branch": "main",
+      "sha": "72f55229d7eab28c4b0cfdee983396e6e9e0bc0d",
+      "commitDate": "2026-12-13T11:27:54-08:00",
+      "fileCount": 13
+    },
+    "mobile-app-shipping": {
+      "type": "git",
+      "repo": "https://github.com/dursunyartasi/app-store-review-playbook.git",
+      "license": "MIT",
+      "entrySkill": "SKILL.md",
+      "branch": "main",
+      "sha": "875146e9c0c2307f9fa7a812dc51e02960b3b659",
+      "commitDate": "2026-10-03T20:08:50+03:00",
+      "fileCount": 52
+    },
     "softaworks-dev": {
       "type": "git",
       "repo": "https://github.com/softaworks/agent-toolkit.git",
@@ -41,6 +91,16 @@
       "sha": "3027f20f3181758385a1bb8c022d4041dfb4de84",
       "commitDate": "2026-03-05T13:46:24-03:00",
       "fileCount": 19
+    },
+    "storevet": {
+      "type": "git",
+      "repo": "https://github.com/egg3552/StoreVet.git",
+      "license": "MIT",
+      "entrySkill": "SKILL.md",
+      "branch": "main",
+      "sha": "1625b046938205057bb62f43a006d55cc8e8a4b8",
+      "commitDate": "2026-12-09T22:30:50Z",
+      "fileCount": 4
     },
     "supabase-dev": {
       "type": "git",
@@ -58,9 +118,9 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
-      "commitDate": "2026-11-03T14:17:07-08:00",
-      "fileCount": 81
+      "sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "commitDate": "2026-12-11T16:00:15-08:00",
+      "fileCount": 82
     },
     "swift-concurrency": {
       "type": "git",
@@ -88,8 +148,8 @@
       "license": "NOASSERTION",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "commitDate": "2026-11-20T11:19:46-08:00",
+      "sha": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "commitDate": "2026-12-11T13:33:57+01:00",
       "fileCount": 303
     },
     "waza": {
@@ -98,8 +158,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
-      "commitDate": "2026-12-06T18:24:40+08:00",
+      "sha": "2f8342772cb4bd42625604e75f04d26f94c973d1",
+      "commitDate": "2026-12-11T19:02:52+08:00",
       "fileCount": 84
     },
     "wshobson-dev": {
@@ -108,8 +168,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "31c8c6b062bfdd68486c5af0792d050ea0157213",
-      "commitDate": "2026-12-08T11:59:09-05:00",
+      "sha": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "commitDate": "2026-12-12T10:42:04-05:00",
       "fileCount": 117
     }
   },
@@ -118,7 +178,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "aa7a9a70c172cfa30fa71b4f3e663b48795869ef"
+      "sha": "7a1fb1714f7d8ace8349ae0ed1cfb41f033721dd"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -130,49 +190,73 @@
       "repo": "https://github.com/electron/electron.git",
       "branch": "main",
       "role": "Cross-platform desktop runtime",
-      "sha": "23bdf02a8c8c7ac77b6ee1f2cb2e7f2c833a27bd"
+      "sha": "d68d43e19e9024127e0ad4d327b2db755a77053f"
     },
     "fastapi": {
       "repo": "https://github.com/fastapi/fastapi.git",
       "branch": "master",
       "role": "Modern async Python API framework",
-      "sha": "db70c3c1a3369c2a0ae26ceb92239abaf305e17b"
+      "sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229"
     },
     "nextjs": {
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "9218a46e489535377ea106fa1bb5161201795d2c"
+      "sha": "8556743b21c0b2125a98d677a08a0615a6edcf20"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "23e8b1287340bbea92f0604bc8e4a1575e6db77a"
+      "sha": "342e6e2af614f4b43a7347bd36d7195706cb86ef"
     },
     "turborepo": {
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "47ab5cdbd52c6a4c0c916aafaf5aa55f3301f774"
+      "sha": "55a918dff0188a4176579bd45583e581af2de55f"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "d228b22887770685ad2c1110e4d07105c0e3026a"
+      "sha": "1650d94aaf4f12866cf3e2e70c6ea411bfb20324"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
       "branch": "main",
       "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "53f2b9da8f4010887345e13379b3f224ee909d24"
+      "sha": "6b747fc286a25ffdabb799b0f977783cc29865b9"
     },
     "workers-sdk": {
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "c7afab39de86e9d41e6e969a88174acca40c5496"
+      "sha": "4bdaacb4b8dd9ed85df1b3b2ff3653758be82178"
+    },
+    "greenlight": {
+      "repo": "https://github.com/RevylAI/greenlight.git",
+      "branch": "main",
+      "role": "Pre-submission Go CLI scanner for App Store & Google Play (code + IPA/APK/AAB)",
+      "sha": "fcb36e395bd4ae20448f2535382baecba9396fd9"
+    },
+    "the-last-mile": {
+      "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
+      "branch": "main",
+      "role": "End-to-end App Store & Google Play shipping workflow skills",
+      "sha": "ba651d72bc8432b21c526e8a40759ee093bf0987"
+    },
+    "app-paywall-pilot": {
+      "repo": "https://github.com/Nikolai-Iakubovskii/app-paywall-pilot.git",
+      "branch": "main",
+      "role": "App Store & Google Play compliant subscription paywall framework",
+      "sha": "43b27b6f2f56b74ba2251f022ec99d56178a790a"
+    },
+    "app-publish-mcp": {
+      "repo": "https://github.com/mikusnuz/app-publish-mcp.git",
+      "branch": "main",
+      "role": "Unified App Store Connect & Google Play Console MCP server",
+      "sha": "9d52fb86a3deea4043db5462fa7636c2c78c1ef4"
     }
   }
 }

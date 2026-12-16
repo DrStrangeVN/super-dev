@@ -1,0 +1,34 @@
+{
+  "$schema_note": "Copy to <app-repo>/.app-review-readiness.json (or run: super-dev-store-check <repo> --init-readiness). Set each check to pass | fail | n/a | todo. Every n/a MUST have a reason under notes. privacy_declarations_match_runtime and privacy_policy_live_200 can NEVER be n/a.",
+  "checked_on": "YYYY-MM-DD",
+  "app_version": "1.0.0",
+  "platforms": ["ios", "android"],
+  "enforce": false,
+  "checks": {
+    "demo_account_verified_clean_device_no_2fa": "todo",
+    "production_backend_live_and_seeded": "todo",
+    "privacy_declarations_match_runtime": "todo",
+    "privacy_policy_live_200": "todo",
+    "account_deletion_tested_real_device": "todo",
+    "web_account_deletion_url_live_200": "todo",
+    "iap_sandbox_and_restore_tested": "todo",
+    "paywall_pricing_and_no_dark_patterns": "todo",
+    "screenshots_match_current_build_all_devices": "todo",
+    "review_notes_written_with_walkthrough_video": "todo",
+    "permission_denial_graceful_recovery": "todo",
+    "ugc_report_block_filter_moderation": "todo",
+    "ai_consent_modal_and_eu_ai_notice": "todo",
+    "ios_privacy_manifest_and_export_compliance": "todo",
+    "ios_age_rating_and_vn_decree_147": "todo",
+    "ios_multiseat_subscription_configured": "todo",
+    "android_dual_sha1_oauth_maps_verified": "todo",
+    "android_ad_id_matches_manifest": "todo",
+    "android_closed_testing_12_testers_14_days": "todo",
+    "android_countries_and_content_declarations": "todo"
+  },
+  "notes": {
+    "demo_account_verified_clean_device_no_2fa": "Confirm login works on physical device, 2FA disabled on demo account, and social login works on Play-signed build.",
+    "privacy_declarations_match_runtime": "Audit every third-party SDK (Firebase, Sentry, RevenueCat, PostHog, AdMob) against Apple Privacy Labels and Google Play Data Safety CSV.",
+    "android_closed_testing_12_testers_14_days": "Required for personal Play accounts created after 2023-11-13; mark n/a with note if Organization or pre-Nov-2023 account."
+  }
+}

@@ -246,6 +246,8 @@ function validateRepo(manifest) {
     "recommender/SKILL.md", "recommender/catalog.json", "t-app-macos-standards/SKILL.md", "dev-playbooks/INDEX.md",
     "dev-playbooks/fullstack-web-nextjs.md", "dev-playbooks/backend-api-postgres.md", "dev-playbooks/cloudflare-edge-workers.md",
     "dev-playbooks/macos-ios-swift-tapp.md", "dev-playbooks/electron-desktop-app.md", "dev-playbooks/tdd-debug-refactor-qa.md",
+    "dev-playbooks/app-store-google-play-compliance.md",
+    "store-compliance/app-review-readiness.template.json", "store-compliance/review-notes.template.md",
   ]) {
     if (!fs.existsSync(path.join(skillRoot, "companions", rel))) errors.push(`Missing companion: companions/${rel}`);
   }
@@ -276,7 +278,7 @@ function validateRepo(manifest) {
   for (const sh of ["install.sh", "update.sh", "doctor.sh"]) {
     try { run("bash", ["-n", path.join(ROOT, "scripts", sh)]); } catch (e) { errors.push(`Bash check failed ${sh}: ${e.message}`); }
   }
-  for (const js of ["sync.mjs", "recommend.mjs", "inspect.mjs"]) {
+  for (const js of ["sync.mjs", "recommend.mjs", "inspect.mjs", "store-check.mjs"]) {
     try { run(process.execPath, ["--check", path.join(ROOT, "scripts", js)]); } catch (e) { errors.push(`Node check failed ${js}: ${e.message}`); }
   }
   if (errors.length > 0) {
@@ -284,7 +286,7 @@ function validateRepo(manifest) {
     for (const e of errors) console.error(`  - ${e}`);
     process.exit(1);
   }
-  console.log(`Validation passed: core SKILL.md, overrides, 6 dev playbooks, T-App standards, catalog, lockfile, and ${Object.keys(manifest.engines).length} engines verified.`);
+  console.log(`Validation passed: core SKILL.md, overrides, 7 dev playbooks, store-compliance templates, T-App standards, catalog, lockfile, and ${Object.keys(manifest.engines).length} engines verified.`);
 }
 
 function main() {

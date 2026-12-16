@@ -6,7 +6,8 @@
     "cloudflare-edge-workers": { "name": "Cloudflare Workers, Durable Objects & Edge", "file": "companions/dev-playbooks/cloudflare-edge-workers.md" },
     "macos-ios-swift-tapp": { "name": "macOS / iOS SwiftUI Pro & Swift 6 Concurrency", "file": "companions/dev-playbooks/macos-ios-swift-tapp.md" },
     "electron-desktop-app": { "name": "Electron Desktop & macOS T-App Packaging", "file": "companions/dev-playbooks/electron-desktop-app.md" },
-    "tdd-debug-refactor-qa": { "name": "TDD, Systematic Debug, Architecture & QA", "file": "companions/dev-playbooks/tdd-debug-refactor-qa.md" }
+    "tdd-debug-refactor-qa": { "name": "TDD, Systematic Debug, Architecture & QA", "file": "companions/dev-playbooks/tdd-debug-refactor-qa.md" },
+    "app-store-google-play-compliance": { "name": "App Store & Google Play Pre-Submission Compliance", "file": "companions/dev-playbooks/app-store-google-play-compliance.md" }
   },
   "archetypes": [
     {
@@ -170,6 +171,64 @@
       "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
       "engineRefs": ["engines/addyosmani-skills/skills/accessibility-engineering/SKILL.md", "engines/addyosmani-skills/skills/observability-and-instrumentation/SKILL.md"],
       "rules": ["Instrument structured correlation IDs and audit keyboard focus."]
+    },
+    {
+      "id": "google-official-docs-auth",
+      "title": "Sign In With Google (GIS), Google Developer Docs & On-Demand Google Skills",
+      "primaryPlaybook": "backend-api-postgres",
+      "keywords": ["sign in with google", "google sign in", "google login", "gis", "one tap", "google developer knowledge", "google cloud", "gcloud", "google skills", "dang nhap google"],
+      "templateRefs": ["companions/dev-playbooks/backend-api-postgres.md"],
+      "engineRefs": ["engines/google-official/identity/sign-in-with-google-web/SKILL.md", "engines/google-official/developers/retrieving-developer-knowledge/SKILL.md", "engines/google-official/developers/finding-google-skills/SKILL.md"],
+      "rules": ["Verify Google ID tokens server-side with strict audience/issuer checks.", "Use finding-google-skills index.json lazy-lookup instead of bulk-installing GCP skills."]
+    },
+    {
+      "id": "store-pre-submission-compliance",
+      "title": "Apple App Store & Google Play Pre-Submission Compliance & Preflight Audit",
+      "primaryPlaybook": "app-store-google-play-compliance",
+      "keywords": [
+        "app store", "google play", "play store", "store compliance", "store check", "preflight",
+        "pre-submission", "app review", "len app store", "len google play", "len store",
+        "chuan app store", "check app", "kiem tra app truoc khi len store", "privacy manifest",
+        "data safety", "review notes", "12 testers", "targetSdk", "play billing", "submission"
+      ],
+      "templateRefs": [
+        "companions/dev-playbooks/app-store-google-play-compliance.md",
+        "companions/store-compliance/app-review-readiness.template.json",
+        "companions/store-compliance/review-notes.template.md"
+      ],
+      "engineRefs": [
+        "engines/app-store-compliance/INDEX.md",
+        "engines/app-store-preflight/SKILL.md",
+        "engines/mobile-app-shipping/SKILL.md",
+        "engines/storevet/SKILL.md"
+      ],
+      "rules": [
+        "Run super-dev-store-check <repo> AND super-sec-audit <repo> --fail-on-high before submitting.",
+        "Verify both halves: automated static scan + physical-device .app-review-readiness.json (demo account no 2FA, live backend, runtime privacy parity)."
+      ]
+    },
+    {
+      "id": "store-rejection-recovery",
+      "title": "App Store / Google Play Rejection Diagnosis, 4.3 Spam & Appeal Recovery",
+      "primaryPlaybook": "app-store-google-play-compliance",
+      "keywords": [
+        "app store rejection", "bi tu choi app", "tu choi app store", "tu choi google play",
+        "guideline 4.3", "guideline 4.2", "guideline 2.1", "guideline 3.1.1", "guideline 5.1.1",
+        "resolution center", "appeal app store", "khang cao app store", "rejection recovery"
+      ],
+      "templateRefs": [
+        "companions/dev-playbooks/app-store-google-play-compliance.md",
+        "companions/store-compliance/review-notes.template.md"
+      ],
+      "engineRefs": [
+        "engines/app-store-review-check/SKILL.md",
+        "engines/mobile-app-shipping/SKILL.md",
+        "engines/app-store-compliance/INDEX.md"
+      ],
+      "rules": [
+        "Never guess-and-resubmit vague rejections (3.2(f) account termination risk); identify root cause first.",
+        "Cancel pending ASC reviewSubmission, verify new attached build, and re-run the entire pre-submission checklist."
+      ]
     }
   ]
 }
