@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T01:36:10.242Z",
+  "updatedAt": "2026-12-19T13:41:25.078Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -190,7 +190,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "086e1593d2c1cc6bea017bb3a8760fe3983dbea3"
+      "sha": "2af5bdfce96b03a9c33244c80c5138fbe29c6fbb"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -208,7 +208,7 @@
       "repo": "https://github.com/fastapi/fastapi.git",
       "branch": "master",
       "role": "Modern async Python API framework",
-      "sha": "be154114d8e42cb8700f6da5e674581ee45acca0"
+      "sha": "48f3584d8bf2326e26b5ccd4fc26156a49e6937b"
     },
     "greenlight": {
       "repo": "https://github.com/RevylAI/greenlight.git",
@@ -226,25 +226,25 @@
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "364d0b8abe02c16ff0fa358a484538ccb8671b61"
+      "sha": "549c59070152c39b780149a9a521afc313ba6759"
     },
     "the-last-mile": {
       "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
       "branch": "main",
       "role": "End-to-end App Store & Google Play shipping workflow skills",
-      "sha": "202ff8e7e8c311d9c4b06175da2a430d88f9322f"
+      "sha": "f1621e7851bad3b926b2187da70e0b6b3c81186a"
     },
     "turborepo": {
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "86c26012e9172251787997399d6a737cf3a1f4de"
+      "sha": "d6a2465c6696bba4c48559868a3c0498979d262e"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "3f339bd8176a51e7cc1d810b81a0dac46e79b722"
+      "sha": "d21a381b1201e26b35bd77104d356b8ed40cd4b7"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
@@ -256,7 +256,7 @@
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "bc9cf71d0cdc722ebf56f820b83e8abead4ebc93"
+      "sha": "126e8554eb6b362a944e36e64e6f59604316cb4b"
     }
   }
 }
