@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T01:33:13.307Z",
+  "updatedAt": "2026-12-20T13:53:36.660Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -190,7 +190,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "74abad8886aa78df49321bfb093a30030397c488"
+      "sha": "bf1961009cf0044c2ddaa485fd3fc911d8d720bf"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -226,7 +226,7 @@
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "3328df6a4c287d8df4045f5e589f044cd84fd77b"
+      "sha": "0ceff90b31ed9aef92933a91308e8b682d2a36f9"
     },
     "the-last-mile": {
       "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
@@ -238,7 +238,7 @@
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "18aa8af51e1ec140ebd0e3f4adee2f000e299fe5"
+      "sha": "13884ffb39702981b569c44873c57dec0fdf863c"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
@@ -256,7 +256,7 @@
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "126e8554eb6b362a944e36e64e6f59604316cb4b"
+      "sha": "1be39f62a00c115e09e191a726a7e8d4a01e8f2e"
     }
   }
 }
