@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T13:53:36.660Z",
+  "updatedAt": "2026-12-21T17:21:51.940Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -68,8 +68,8 @@
       "license": "Apache-2.0",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "4f45609398939b38c39045e4c1d0a184b99838ac",
-      "commitDate": "2026-12-18T16:08:15-08:00",
+      "sha": "7a82f41ee9c481903c043c50e95e9f8f87a903df",
+      "commitDate": "2026-12-21T00:55:54-08:00",
       "fileCount": 13
     },
     "mobile-app-shipping": {
@@ -158,8 +158,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "5fcfccf136b785556253bf104afabbed235ef099",
-      "commitDate": "2026-12-20T07:47:19+08:00",
+      "sha": "59f3ee707a24f1bfaa632f4c06c60dac91013278",
+      "commitDate": "2026-12-21T20:27:28+08:00",
       "fileCount": 84
     },
     "wshobson-dev": {
@@ -190,7 +190,7 @@
       "repo": "https://github.com/oven-sh/bun.git",
       "branch": "main",
       "role": "Fast JS/TS runtime, bundler & test runner",
-      "sha": "bf1961009cf0044c2ddaa485fd3fc911d8d720bf"
+      "sha": "4c1005024cb7b234f5c80df719ae8f8ad3aa5f2a"
     },
     "drizzle-orm": {
       "repo": "https://github.com/drizzle-team/drizzle-orm.git",
@@ -202,13 +202,13 @@
       "repo": "https://github.com/electron/electron.git",
       "branch": "main",
       "role": "Cross-platform desktop runtime",
-      "sha": "c2fa0af34a85753dab65e84f7300b9f16b728211"
+      "sha": "54b8578b4db6f629df14f2ee884235863ef710c8"
     },
     "fastapi": {
       "repo": "https://github.com/fastapi/fastapi.git",
       "branch": "master",
       "role": "Modern async Python API framework",
-      "sha": "48f3584d8bf2326e26b5ccd4fc26156a49e6937b"
+      "sha": "2d6a88492474311028f2e5d98b7995a6b3b7f114"
     },
     "greenlight": {
       "repo": "https://github.com/RevylAI/greenlight.git",
@@ -220,13 +220,13 @@
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "b1679ee0ad739f501a3624fdbfa9fe0a5a7c7b9d"
+      "sha": "bd02ac6828eae4869bfb14425901515afc2173e9"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "0ceff90b31ed9aef92933a91308e8b682d2a36f9"
+      "sha": "9a003b4ac08434d9b2cdce9d024ebf3785f653ca"
     },
     "the-last-mile": {
       "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
@@ -244,19 +244,19 @@
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "ddcca5d28fd71fe7c9a8848c5e1acbc192604e6b"
+      "sha": "75fc4cd2c832ce395c72e606490fc9bd7401188b"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
       "branch": "main",
       "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "eb03e649296d7eb08716bb824542d7056e13d74d"
+      "sha": "75932fb5f4aa915720852f1fda5272961ddefc70"
     },
     "workers-sdk": {
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "1be39f62a00c115e09e191a726a7e8d4a01e8f2e"
+      "sha": "e133041ddc7917ca29fbcd5bde84bc969075f93a"
     }
   }
 }
