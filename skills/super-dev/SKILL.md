@@ -17,7 +17,7 @@ One engineering hub across **Architecture & TDD**, **Next.js / React / Vercel**,
 
 | Lane | Scope | Read Entry Files |
 |---|---|---|
-| **1: TDD, Debug & Architecture** | Brainstorming, C4/ADR, TDD, systematic debugging, code review | `companions/dev-playbooks/tdd-debug-refactor-qa.md` · `engines/superpowers/INDEX.md` · `engines/addyosmani-skills/INDEX.md` · `engines/waza/INDEX.md` |
+| **1: TDD, Debug, Review & Ship (gstack)** | Brainstorming, C4/ADR, TDD, systematic debugging, code review, QA/ship & `careful`/`guard`/`freeze` safety | `companions/dev-playbooks/tdd-debug-refactor-qa.md` · `engines/superpowers/INDEX.md` · `engines/addyosmani-skills/INDEX.md` · `engines/waza/INDEX.md` · `engines/gstack/INDEX.md` |
 | **2: Full-Stack Web & Perf** | Next.js RSC, React patterns, Vercel deploy, Core Web Vitals | `companions/dev-playbooks/fullstack-web-nextjs.md` · `engines/vercel-dev/INDEX.md` |
 | **3: Backend API, DB & Auth** | FastAPI/Node/Bun, Postgres/Supabase RLS, Better Auth, Google Sign-In | `companions/dev-playbooks/backend-api-postgres.md` · `engines/supabase-dev/INDEX.md` · `engines/better-auth/INDEX.md` · `engines/google-official/INDEX.md` · `engines/wshobson-dev/INDEX.md` |
 | **4: Cloudflare Edge & Workers** | Workers, Durable Objects, D1/R2, Turnstile, Wrangler | `companions/dev-playbooks/cloudflare-edge-workers.md` · `engines/cloudflare-dev/INDEX.md` |

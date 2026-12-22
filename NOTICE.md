@@ -19,3 +19,4 @@
 | `mobile-app-shipping` | https://github.com/dursunyartasi/app-store-review-playbook | MIT |
 | `app-store-review-check` | https://github.com/furkancingoz/app-store-review-skill | MIT |
 | `storevet` | https://github.com/egg3552/StoreVet | MIT |
+| `gstack` | https://github.com/garrytan/gstack | MIT |

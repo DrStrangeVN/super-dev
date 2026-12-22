@@ -25,7 +25,7 @@
       "primaryPlaybook": "tdd-debug-refactor-qa",
       "keywords": ["code review", "review code", "refactor", "don dep code", "clean code", "waza", "simplify"],
       "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
-      "engineRefs": ["engines/addyosmani-skills/skills/code-review-and-quality/SKILL.md", "engines/addyosmani-skills/skills/code-simplification/SKILL.md", "engines/superpowers/skills/requesting-code-review/SKILL.md"],
+      "engineRefs": ["engines/addyosmani-skills/skills/code-review-and-quality/SKILL.md", "engines/addyosmani-skills/skills/code-simplification/SKILL.md", "engines/superpowers/skills/requesting-code-review/SKILL.md", "engines/gstack/skills/review/SKILL.md"],
       "rules": ["Check correctness, edge boundaries & zero duplicate logic.", "Preserve unrelated existing comments."]
     },
     {
@@ -229,6 +229,25 @@
         "Never guess-and-resubmit vague rejections (3.2(f) account termination risk); identify root cause first.",
         "Cancel pending ASC reviewSubmission, verify new attached build, and re-run the entire pre-submission checklist."
       ]
+    },
+    {
+      "id": "gstack-qa-ship-guard",
+      "title": "gstack Review, QA, Evidence-Backed Ship & Destructive Guards",
+      "primaryPlaybook": "tdd-debug-refactor-qa",
+      "keywords": [
+        "gstack", "careful", "guard", "freeze", "autoplan", "plan-eng-review",
+        "plan-ceo-review", "qa-only", "land-and-deploy", "evidence pr",
+        "destructive command guard", "ship pr"
+      ],
+      "templateRefs": ["companions/dev-playbooks/tdd-debug-refactor-qa.md"],
+      "engineRefs": [
+        "engines/gstack/skills/review/SKILL.md",
+        "engines/gstack/skills/qa/SKILL.md",
+        "engines/gstack/skills/ship/SKILL.md",
+        "engines/gstack/skills/careful/SKILL.md",
+        "engines/gstack/INDEX.md"
+      ],
+      "rules": ["Attach verifiable runtime/test evidence to every PR and guard destructive commands with careful/freeze."]
     }
   ]
 }

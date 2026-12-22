@@ -87,6 +87,7 @@ function runSelfTest(catalog) {
     { query: "tích hợp đăng nhập Google Sign In GIS One Tap và tra cứu Google Developer Knowledge", expect: "google-official-docs-auth" },
     { query: "kiểm tra app trước khi lên App Store và Google Play compliance preflight", expect: "store-pre-submission-compliance" },
     { query: "app bị từ chối App Store guideline 4.3 spam cách kháng cáo Resolution Center", expect: "store-rejection-recovery" },
+    { query: "dùng gstack review QA ship PR kèm careful destructive command guard", expect: "gstack-qa-ship-guard" },
   ];
   for (const p of probes) {
     const out = recommend(catalog, p);
