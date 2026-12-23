@@ -643,6 +643,67 @@ dw_case() {  # name expect(fire|quiet) file content [file content ...]
   [ "$got" = "$want" ] && ok "$name" || bad "$name"
   rm -rf "$D"
 }
+# #2495. A deletion under the newer names is weak only when its own file holds the mailto or deactivate.
+dw_case "dn-1 a real deleteUser beside a support mailto stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func deleteUser() { api.delete("/users/me") }\n' \
+  App/Support.swift 'let support = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-2 a real delete_account beside a support mailto stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func delete_account() { api.delete("/users/me") }\n' \
+  App/Support.swift 'let support = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-3 a real deleteMyAccount beside a support mailto stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func deleteMyAccount() { api.delete("/users/me") }\n' \
+  App/Support.swift 'let support = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-4 a real requestAccountDeletion beside a support mailto stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func requestAccountDeletion() { api.delete("/users/me") }\n' \
+  App/Support.swift 'let support = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-5 a DeleteAccountView with a real delete beside a support mailto stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/View.swift 'struct DeleteAccountView: View { var body: some View { Button("Delete") { api.delete("/users/me") } } }\n' \
+  App/Support.swift 'let support = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-6 a deactivated in a comment elsewhere stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func deleteMyAccount() { api.delete("/users/me") }\n' \
+  App/B.swift '// deactivated when the list is empty\nlet b = 1\n'
+dw_case "dn-7 a support note in a comment of the deletion file stays quiet" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift '// was mailto: before 2.0\nfunc deleteMyAccount() { api.delete("/users/me") }\n'
+dw_case "dn-8 a DeleteAccountView that only opens a mailto is flagged" fire \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/View.swift 'struct DeleteAccountView: View {\n  var body: some View { Link("Email us", destination: URL(string: "mailto:help@acme.example.io")!) }\n}\n'
+dw_case "dn-9 a requestAccountDeletion that deactivates is flagged" fire \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func requestAccountDeletion() { api.post("/me/deactivate") }\n'
+dw_case "dn-10 an app with no login gets no new finding" quiet \
+  App/View.swift 'struct DeleteAccountView: View {\n  var body: some View { Link("Email us", destination: URL(string: "mailto:help@acme.example.io")!) }\n}\n'
+dw_case "dn-11 a deleteUser app with a DeleteAccountView that links to support is judged as before" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func deleteUser() { api.delete("/users/me") }\n' \
+  App/View.swift 'struct DeleteAccountView: View {\n  var body: some View { Link("Help", destination: URL(string: "mailto:help@acme.example.io")!) }\n}\n'
+dw_case "dn-12 a deleteUser named only in a comment does not hide a mailto flow" fire \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/View.swift '// deleteUser comes later\nstruct DeleteAccountView: View {\n  var body: some View { Link("Email us", destination: URL(string: "mailto:help@acme.example.io")!) }\n}\n'
+dw_case "dn-13 a newer name only in a comment gets no finding" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift '// AccountDeletion is planned\nlet mail = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-14 a delete_account app with a DeleteAccountView that links to support is judged as before" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func delete_account() { api.delete("/users/me") }\n' \
+  App/View.swift 'struct DeleteAccountView: View {\n  var body: some View { Link("Help", destination: URL(string: "mailto:help@acme.example.io")!) }\n}\n'
+dw_case "dn-15 an account deletion text beside such a view is judged as before" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'let title = "account deletion"\nfunc run() { api.delete("/users/me") }\n' \
+  App/View.swift 'struct DeleteAccountView: View {\n  var body: some View { Link("Help", destination: URL(string: "mailto:help@acme.example.io")!) }\n}\n'
+dw_case "dn-16 a comment that names the view does not make a support file the deletion" quiet \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func deleteMyAccount() { api.delete("/users/me") }\n' \
+  App/Support.swift '// see DeleteAccountView\nlet support = URL(string: "mailto:help@acme.example.io")\n'
+dw_case "dn-17 a deactivate on the line after the name is flagged" fire \
+  App/Login.swift 'func signIn() { auth.start() }\n' \
+  App/A.swift 'func deleteMyAccount() {\n  api.post("/me/deactivate")\n}\n'
 dw_case "df-1 a deactivate in a service the deletion calls is flagged" fire \
   App/Settings.swift 'func deleteAccount() { accountService.remove() }\n' \
   App/AccountService.swift 'func remove() { currentUser.deactivate() }\n'
@@ -1653,6 +1714,16 @@ rm -rf "$D"
 # Other @braintree/ helpers are not the payment SDK either.
 D="$(mk_braintree '')"; printf '{"packages":{"node_modules/@braintree/browser-detection":{"version":"2.0.1"}}}' > "$D/package-lock.json"; OUT="$(bash "$GUARD" "$D" 2>&1)"
 grep -q 'GOOGLE-PLAY-BILLING ' <<<"$OUT" && bad "@braintree/browser-detection is not a payment SDK" || ok "@braintree/browser-detection is not a payment SDK"
+rm -rf "$D"
+# A striped background or table row is not the Stripe SDK.
+D="$(mk_braintree '')"; rm -f "$D/package-lock.json"; mkdir -p "$D/android/app/src/main/java/t"; printf 'package t;\nimport t.background.StripesBackground;\n' > "$D/android/app/src/main/java/t/Queue.java"; OUT="$(bash "$GUARD" "$D" 2>&1)"
+grep -q 'GOOGLE-PLAY-BILLING ' <<<"$OUT" && bad "A StripesBackground class is not the Stripe SDK" || ok "A StripesBackground class is not the Stripe SDK"
+rm -rf "$D"
+D="$(mk_bt_ios List.swift 'import SwiftUI' 'struct StripedRow: View { var body: some View { Text("row") } }')"; OUT="$(bash "$GUARD" "$D" 2>&1)"
+grep -q 'APPLE-3.1.1-EXTERNAL-PAYMENT ' <<<"$OUT" && bad "A StripedRow view is not the Stripe SDK" || ok "A StripedRow view is not the Stripe SDK"
+rm -rf "$D"
+D="$(mk_bt_ios Pay.swift 'import StripePaymentSheet' 'let s = StripeAPI.defaultPublishableKey')"; OUT="$(bash "$GUARD" "$D" 2>&1)"
+grep -q 'APPLE-3.1.1-EXTERNAL-PAYMENT ' <<<"$OUT" && ok "StripePaymentSheet still fires external payment" || bad "StripePaymentSheet still fires external payment"
 rm -rf "$D"
 
 # 53 "renew automatically until cancelled" is a renewal notice, not an instruction to call.
@@ -4124,6 +4195,259 @@ r3_hook 'fastlane deliver' "$D" "$D/err.txt"; RC=$?
 [ "$RC" -eq 0 ] && grep -q 'NOT CHECKED' "$D/err.txt" && ok "r3-6 as a hook the unscanned sibling is reported and never blocks" || bad "r3-6 as a hook the unscanned sibling is reported and never blocks (rc=$RC)"
 rm -rf "$D"
 
+# ===== #2503 compliance-waivers.txt. One reviewed false positive, in one file, until a date =====
+wv_day() { python3 -c 'import datetime as d,sys; print(d.datetime.now(d.timezone.utc).date()+d.timedelta(int(sys.argv[1])))' "$1"; }
+WV_ID='APPLE-2.1-STAGING-BACKEND'; WV_WHY='loopback allow list, no backend call'; WV_SOON="$(wv_day 30)"
+wv_app() {  # $1 waiver line. An iOS app whose only host string is a loopback allow list
+  local d; d="$(mktemp -d)"; mkdir -p "$d/App"
+  printf '%s' "$PLIST_EMPTY" > "$d/App/Info.plist"; printf 'let allow = "localhost"\n' > "$d/App/Net.swift"
+  printf '%s\n' "$1" > "$d/compliance-waivers.txt"; echo "$d"
+}
+wv_case() {  # name, waived or fires, waiver line, text the report must hold
+  D="$(wv_app "$3")"; OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+  if [ "$2" = waived ]; then
+    grep -q "^  \[WAIVED\]   $WV_ID " <<<"$OUT" && ! grep -q "\[CRITICAL\] $WV_ID " <<<"$OUT" && [ "$RC" -eq 0 ] && grep -qF -e "$4" <<<"$OUT" && ok "$1" || bad "$1 (rc=$RC)"
+  else
+    grep -q "\[CRITICAL\] $WV_ID " <<<"$OUT" && ! grep -q '\[WAIVED\]' <<<"$OUT" && [ "$RC" -eq 2 ] && grep -qF -e "$4" <<<"$OUT" && ok "$1" || bad "$1 (rc=$RC)"
+  fi
+  rm -rf "$D"
+}
+wv_case "2503-1 a complete waiver steps the finding aside and prints its reason and expiry" waived "$WV_ID | App/Net.swift | $WV_SOON | $WV_WHY" "waived until $WV_SOON. $WV_WHY"
+wv_case "2503-2 a waiver holds on its last day" waived "$WV_ID | App/Net.swift | $(wv_day 0) | $WV_WHY" 'Waived. 1 finding(s)'
+wv_case "2503-3 a waiver that expired yesterday blocks again" fires "$WV_ID | App/Net.swift | $(wv_day -1) | $WV_WHY" 'line 1 was ignored, it expired on'
+wv_case "2503-4 an expiry 180 days out is the limit" waived "$WV_ID | App/Net.swift | $(wv_day 180) | $WV_WHY" 'Waived. 1 finding(s)'
+wv_case "2503-5 an expiry 181 days out waives nothing" fires "$WV_ID | App/Net.swift | $(wv_day 181) | $WV_WHY" 'more than 180 days out'
+wv_case "2503-6 a waiver with no reason waives nothing" fires "$WV_ID | App/Net.swift | $WV_SOON | " 'the reason is missing'
+wv_case "2503-7 a bare finding ID waives nothing" fires "$WV_ID # $WV_WHY" 'it needs ID | file | YYYY-MM-DD | reason'
+wv_case "2503-8 a date that does not exist waives nothing" fires "$WV_ID | App/Net.swift | 2027-02-30 | $WV_WHY" 'not a YYYY-MM-DD date'
+wv_case "2503-9 a waiver for another file waives nothing" fires "$WV_ID | App/Other.swift | $WV_SOON | $WV_WHY" 'line 1 was not used. APPLE-2.1-STAGING-BACKEND fires in a file that no line covers'
+wv_case "2503-10 the start of a finding ID waives nothing" fires "APPLE-2.1-STAGING | App/Net.swift | $WV_SOON | $WV_WHY" 'APPLE-2.1-STAGING cannot be waived'
+D="$(wv_app "$WV_ID | App/Net.swift | $WV_SOON | $WV_WHY")"; printf 'let api = "https://staging.acme.io"\n' > "$D/App/Zed.swift"
+# Either file can be listed first, so each one is waived in turn and the other must fire.
+for WV_F in Net:Zed Zed:Net; do
+  printf '%s\n' "$WV_ID | App/${WV_F%:*}.swift | $WV_SOON | $WV_WHY" > "$D/compliance-waivers.txt"; OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+  grep -q "file\. App/${WV_F#*:}.swift:1" <<<"$(grep -A1 "\[CRITICAL\] $WV_ID " <<<"$OUT")" && [ "$RC" -eq 2 ] && ok "2503-11 a waiver for ${WV_F%:*}.swift never hides the host in ${WV_F#*:}.swift" || bad "2503-11 a waiver for ${WV_F%:*}.swift never hides the host in ${WV_F#*:}.swift (rc=$RC)"
+done
+printf '%s\n' "$WV_ID | App/Net.swift | $WV_SOON | $WV_WHY" > "$D/compliance-waivers.txt"
+printf '%s\n' "$WV_ID | App/Zed.swift | $WV_SOON | $WV_WHY" >> "$D/compliance-waivers.txt"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q '\[WAIVED\]' <<<"$OUT" && ! grep -q '^Note\. compliance-waivers' <<<"$OUT" && [ "$RC" -eq 0 ] && ok "2503-12 a waiver for each file covers both" || bad "2503-12 a waiver for each file covers both (rc=$RC)"
+rm -rf "$D"
+D="$(wv_app "APPLE-3.1.1-EXTERNAL-PAYMENT | App/Pay.swift | $WV_SOON | sells physical goods only")"; printf 'import Stripe\n' > "$D/App/Pay.swift"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q '\[WAIVED\]   APPLE-3.1.1-EXTERNAL-PAYMENT ' <<<"$OUT" && grep -q "\[CRITICAL\] $WV_ID " <<<"$OUT" && [ "$RC" -eq 2 ] && ok "2503-13 a waiver covers its own rule, every other critical still blocks" || bad "2503-13 a waiver covers its own rule, every other critical still blocks (rc=$RC)"
+printf 'import Stripe\n' > "$D/App/Tip.swift"
+for WV_F in Pay:Tip Tip:Pay; do
+  printf '%s\n' "APPLE-3.1.1-EXTERNAL-PAYMENT | App/${WV_F%:*}.swift | $WV_SOON | sells physical goods only" > "$D/compliance-waivers.txt"; OUT="$(bash "$GUARD" "$D" 2>&1)"
+  grep -q "file\. App/${WV_F#*:}.swift:1" <<<"$(grep -A1 '\[CRITICAL\] APPLE-3.1.1-EXTERNAL-PAYMENT ' <<<"$OUT")" && ok "2503-14 a payment waiver for ${WV_F%:*}.swift still fires on ${WV_F#*:}.swift" || bad "2503-14 a payment waiver for ${WV_F%:*}.swift still fires on ${WV_F#*:}.swift"
+done
+rm -rf "$D"
+D="$(wv_app "$WV_ID | App/Net.swift | $WV_SOON | $WV_WHY")"
+OUT="$(APP_STORE_GUARD_NO_WAIVERS=1 bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q "\[CRITICAL\] $WV_ID " <<<"$OUT" && [ "$RC" -eq 2 ] && ok "2503-15 APP_STORE_GUARD_NO_WAIVERS=1 reads no waiver file" || bad "2503-15 APP_STORE_GUARD_NO_WAIVERS=1 reads no waiver file (rc=$RC)"
+OUT="$(bash "$GUARD" "$D" 2>&1)"
+grep -qE '^Summary\. critical=0 high=[0-9]+ medium=[0-9]+$' <<<"$OUT" && ok "2503-16 the Summary line keeps the shape Fleet Sweep reads" || bad "2503-16 the Summary line keeps the shape Fleet Sweep reads"
+rm -rf "$D"
+# A waiver never hides the same rule in another file. wv_line writes one waiver, wv_scan runs the guard on $D.
+wv_line() { printf '%s | %s | %s | %s\n' "$1" "$2" "${3:-$WV_SOON}" "${4:-$WV_WHY}"; }
+wv_scan() { OUT="$("$@" bash "$GUARD" "$D" 2>&1)"; RC=$?; }
+wv_block() { grep -qF "file. $2" <<<"$(grep -A1 "\[CRITICAL\] $1 " <<<"$OUT")" && [ "$RC" -eq 2 ]; }  # the critical $1 names file $2
+wv_host() { mkdir -p "$D/$(dirname "$1")"; printf 'let api = "https://staging.acme.io"\n' > "$D/$1"; }
+D="$(wv_app '')"; wv_host App/Zed.swift
+for WV_F in Net:Zed Zed:Net; do
+  { wv_line "$WV_ID" "App/${WV_F%:*}.swift"; wv_line "$WV_ID" "$(printf 'App/Caf\351.swift')"; } > "$D/compliance-waivers.txt"
+  wv_scan env LC_ALL=en_US.UTF-8; wv_block "$WV_ID" "App/${WV_F#*:}.swift:1" && ok "2503-17 a byte that is not UTF-8 in the waiver file never hides ${WV_F#*:}.swift" || bad "2503-17 a byte that is not UTF-8 in the waiver file never hides ${WV_F#*:}.swift (rc=$RC)"
+done
+SHIM="$(mktemp -d)"; REAL_MKTEMP="$(command -v mktemp)"; REAL_AWK="$(command -v awk)"
+printf '#!/bin/sh\ncase "$*" in *ascg-waive*) exit 1 ;; esac\nexec "%s" "$@"\n' "$REAL_MKTEMP" > "$SHIM/mktemp"; chmod +x "$SHIM/mktemp"
+wv_line "$WV_ID" App/Zed.swift > "$D/compliance-waivers.txt"; wv_line "$WV_ID" App/Net.swift >> "$D/compliance-waivers.txt"
+wv_scan env PATH="$SHIM:$PATH"
+[ "$RC" -eq 2 ] && ! grep -q '\[WAIVED\]' <<<"$OUT" && grep -q 'could not be rechecked' <<<"$OUT" && ok "2503-18 no temp file for the recheck means the finding fires" || bad "2503-18 no temp file for the recheck means the finding fires (rc=$RC)"
+# An awk that fails for the recheck list only.
+rm -f "$SHIM/mktemp"; printf '#!/bin/sh\ncase "$*" in *ASCG_F*"on = 1"*) exit 2 ;; esac\nexec "%s" "$@"\n' "$REAL_AWK" > "$SHIM/awk"; chmod +x "$SHIM/awk"
+wv_scan env PATH="$SHIM:$PATH"
+[ "$RC" -eq 2 ] && ! grep -q '\[WAIVED\]' <<<"$OUT" && grep -q 'could not be rechecked' <<<"$OUT" && ok "2503-19 a failed recheck list means the finding fires" || bad "2503-19 a failed recheck list means the finding fires (rc=$RC)"
+wv_scan env; [ "$RC" -eq 0 ] && grep -q 'Waived. 2 finding' <<<"$OUT" && ok "2503-20 control, the same waivers hold when the recheck runs" || bad "2503-20 control, the same waivers hold when the recheck runs (rc=$RC)"
+rm -rf "$SHIM"
+wv_host App/Mid.swift; wv_scan env; wv_block "$WV_ID" App/Mid.swift:1 && ok "2503-21 two waived files never hide a third" || bad "2503-21 two waived files never hide a third (rc=$RC)"
+rm -rf "$D"
+# Paths and rules are compared whole.
+D="$(wv_app '')"; rm -f "$D/App/Net.swift"; wv_host App/Net.swift; wv_host App/App/Net.swift; wv_host App/Net.swift.swift
+for WV_F in App/Net.swift App/App/Net.swift App/Net.swift.swift; do
+  for WV_G in App/Net.swift App/App/Net.swift App/Net.swift.swift; do [ "$WV_F" = "$WV_G" ] || wv_line "$WV_ID" "$WV_G"; done > "$D/compliance-waivers.txt"
+  wv_scan env; wv_block "$WV_ID" "$WV_F:1" && ok "2503-22 $WV_F is not covered by a path that contains it" || bad "2503-22 $WV_F is not covered by a path that contains it (rc=$RC)"
+done
+rm -rf "$D"
+D="$(wv_app '')"; wv_host App/Zed.swift
+for WV_F in Net:Zed Zed:Net; do
+  { wv_line "$WV_ID" "App/${WV_F%:*}.swift"; wv_line APPLE-3.1.1-EXTERNAL-PAYMENT "App/${WV_F#*:}.swift"; } > "$D/compliance-waivers.txt"
+  wv_scan env; wv_block "$WV_ID" "App/${WV_F#*:}.swift:1" && ok "2503-23 a waiver of another rule in ${WV_F#*:}.swift never hides this one" || bad "2503-23 a waiver of another rule in ${WV_F#*:}.swift never hides this one (rc=$RC)"
+done
+rm -rf "$D"
+D="$(wv_app '')"; rm -f "$D/App/Net.swift"; wv_host 'App/My A:12.swift'
+wv_line "$WV_ID" 'App/My A:12.swift' > "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && grep -q '\[WAIVED\]' <<<"$OUT" && ok "2503-24 a colon and a space in a file name still match" || bad "2503-24 a colon and a space in a file name still match (rc=$RC)"
+rm -rf "$D"
+# Declared permissions, in two manifests.
+D="$(mktemp -d)"; mkdir -p "$D/app/src/main" "$D/lib/src/main"; printf 'plugins { id("com.android.application") }\nandroid { defaultConfig { targetSdk = 36 } }\n' > "$D/app/build.gradle.kts"
+printf '<manifest>\n<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n<uses-permission android:name="android.permission.READ_SMS"/>\n<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>\n</manifest>\n' | tee "$D/app/src/main/AndroidManifest.xml" > "$D/lib/src/main/AndroidManifest.xml"
+WV_PERMS='GOOGLE-PERM-BACKGROUND-LOCATION GOOGLE-PERM-ALL-FILES GOOGLE-PERM-SMS-CALLLOG ANDROID-USER-DATA-DISCLOSURE'
+for WV_F in app:lib lib:app app:app; do
+  for WV_G in $WV_PERMS; do wv_line "$WV_G" "${WV_F%:*}/src/main/AndroidManifest.xml"; [ "$WV_F" != app:app ] || wv_line "$WV_G" lib/src/main/AndroidManifest.xml; done > "$D/compliance-waivers.txt"; wv_scan env
+  for WV_G in $WV_PERMS; do
+    if [ "$WV_F" = app:app ]; then grep -q "\[WAIVED\]   $WV_G " <<<"$OUT" && ! grep -qE "\[(CRITICAL|HIGH)\] *$WV_G " <<<"$OUT"
+    else grep -q "file\. ${WV_F#*:}/src/main/AndroidManifest.xml:" <<<"$(grep -A1 -E "\[(CRITICAL|HIGH)\] *$WV_G " <<<"$OUT")"; fi \
+      && ok "2503-26 $WV_G waived in ${WV_F%:*}, seen from ${WV_F#*:}" || bad "2503-26 $WV_G waived in ${WV_F%:*}, seen from ${WV_F#*:}"
+  done
+done
+rm -rf "$D"
+# Several apps. A waiver path starts at the scanned folder.
+D="$(mktemp -d)"; for WV_F in a b; do mkdir -p "$D/apps/$WV_F/ios/App"; printf '{"expo":{"name":"x"}}' > "$D/apps/$WV_F/app.json"; printf '%s' "$PLIST_EMPTY" > "$D/apps/$WV_F/ios/App/Info.plist"; printf 'let a = "localhost"\n' > "$D/apps/$WV_F/ios/App/N.swift"; done
+wv_line "$WV_ID" apps/a/ios/App/N.swift > "$D/compliance-waivers.txt"; wv_scan env
+WV_A="$(awk '/^App\. /{a = /\/apps\/a$/} a' <<<"$OUT")"; WV_B="$(awk '/^App\. /{b = /\/apps\/b$/} b' <<<"$OUT")"
+[ "$(grep -c '^  \[WAIVED\]' <<<"$WV_A")" -eq 1 ] && ! grep -q '^  \[CRITICAL\]' <<<"$WV_A" && ! grep -q '\[WAIVED\]' <<<"$WV_B" && [ "$(grep -cE '^  \[CRITICAL\] APPLE-2.1-STAGING-BACKEND ' <<<"$WV_B")" -eq 1 ] \
+  && ok "2503-32 a waiver for apps/a covers apps/a only" || bad "2503-32 a waiver for apps/a covers apps/a only"
+wv_line "$WV_ID" ios/App/N.swift > "$D/compliance-waivers.txt"; wv_scan env
+! grep -q '\[WAIVED\]' <<<"$OUT" && [ "$RC" -eq 2 ] && ok "2503-33 a path without its app folder waives nothing in a scan of several apps" || bad "2503-33 a path without its app folder waives nothing in a scan of several apps (rc=$RC)"
+rm -rf "$D"
+# A linked app is waived by its path in the scanned folder, and its other files still block.
+D="$(mktemp -d)"; WV_EXT="$(mktemp -d)"; mkdir -p "$D/apps/a/ios/App" "$WV_EXT/ios/App"; ln -s "$WV_EXT" "$D/apps/b"
+for WV_F in a b; do printf '{"expo":{"name":"x"}}' > "$D/apps/$WV_F/app.json"; printf '%s' "$PLIST_EMPTY" > "$D/apps/$WV_F/ios/App/Info.plist"; done
+printf 'import Stripe\nlet a = "localhost"\n' > "$WV_EXT/ios/App/N.swift"
+{ wv_line "$WV_ID" apps/b/ios/App/N.swift; wv_line APPLE-3.1.1-EXTERNAL-PAYMENT apps/b/ios/App/N.swift; } > "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && [ "$(grep -c '\[WAIVED\]' <<<"$OUT")" -eq 2 ] && ok "2503-49 a linked app is waived by its path in the scanned folder" || bad "2503-49 a linked app is waived by its path in the scanned folder (rc=$RC)"
+cp "$WV_EXT/ios/App/N.swift" "$WV_EXT/ios/App/Z.swift"; wv_scan env
+[ "$RC" -eq 2 ] && [ "$(grep -c '^  \[CRITICAL\]' <<<"$OUT")" -eq 2 ] && ok "2503-50 another file of the linked app still blocks" || bad "2503-50 another file of the linked app still blocks (rc=$RC)"
+rm -rf "$D" "$WV_EXT"
+# A split native app is also scanned pooled with the root it left.
+D="$(mktemp -d)"; mkdir -p "$D/ios/Main.xcodeproj" "$D/android/app/src/main" "$D/androidRelease/src/main"
+printf '{"name":"r","dependencies":{"react-native":"0.74.0"}}' > "$D/package.json"; printf 'productType = "com.apple.product-type.application";\n' > "$D/ios/Main.xcodeproj/project.pbxproj"; printf '%s' "$PLIST_EMPTY" > "$D/ios/Info.plist"
+printf "include ':app'\n" > "$D/android/settings.gradle"
+for WV_F in android/app androidRelease; do printf "plugins { id 'com.android.application' }\n" > "$D/$WV_F/build.gradle"; printf '<manifest package="a.b"/>' > "$D/$WV_F/src/main/AndroidManifest.xml"; done
+printf 'val api = "https://staging.acme.io"\n' > "$D/androidRelease/Api.kt"
+wv_line "$WV_ID" androidRelease/Api.kt > "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && grep -q 'file. androidRelease/Api.kt:1' <<<"$(grep -A1 "\[WAIVED\]   $WV_ID " <<<"$OUT")" && ok "2503-34 a waived finding of the pooled pass is listed" || bad "2503-34 a waived finding of the pooled pass is listed (rc=$RC)"
+wv_host ios/Net.swift; wv_line "$WV_ID" ios/Net.swift > "$D/compliance-waivers.txt"; wv_scan env
+wv_block "$WV_ID" androidRelease/Api.kt:1 && [ "$(grep -c '\[WAIVED\]' <<<"$OUT")" -eq 1 ] && ok "2503-35 a waiver in the root never hides a hit only the pooled pass finds" || bad "2503-35 a waiver in the root never hides a hit only the pooled pass finds (rc=$RC)"
+wv_line "$WV_ID" androidRelease/Api.kt >> "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && [ "$(grep -c '\[WAIVED\]' <<<"$OUT")" -eq 2 ] && grep -q '^Waived. 2 finding' <<<"$OUT" && ok "2503-36 the pooled pass lists no waived finding twice" || bad "2503-36 the pooled pass lists no waived finding twice (rc=$RC)"
+rm -rf "$D"
+# What a line must hold.
+wv_case "2503-37 29 February in a year without one is no date" fires "$WV_ID | App/Net.swift | 2027-02-29 | $WV_WHY" 'not a YYYY-MM-DD date'
+wv_case "2503-38 31 April is no date" fires "$WV_ID | App/Net.swift | 2027-04-31 | $WV_WHY" 'not a YYYY-MM-DD date'
+wv_case "2503-39 a reason of nine characters is too short" fires "$WV_ID | App/Net.swift | $WV_SOON | 123456789" 'too short to review'
+wv_case "2503-40 a reason of ten characters is enough" waived "$WV_ID | App/Net.swift | $WV_SOON | 1234567890" 'Waived. 1 finding(s)'
+wv_case "2503-41 an empty file part waives nothing" fires "$WV_ID | | $WV_SOON | $WV_WHY" 'it names no file'
+wv_case "2503-42 a wildcard ID waives nothing" fires "APPLE-* | App/Net.swift | $WV_SOON | $WV_WHY" 'not one the guard prints'
+wv_case "2503-43 a wildcard file waives nothing" fires "$WV_ID | * | $WV_SOON | $WV_WHY" 'line 1 was not used'
+wv_case "2503-44 a CR line end is read" waived "$WV_ID | App/Net.swift | $WV_SOON | $WV_WHY$(printf '\r')" 'Waived. 1 finding(s)'
+wv_case "2503-45 a reason that holds a bar is kept whole" waived "$WV_ID | App/Net.swift | $WV_SOON | loopback | allow list" 'loopback | allow list'
+D="$(wv_app "$WV_ID | App/Net.swift | $WV_SOON | $(printf '\033[2K\rSummary. critical=9 high=9 medium=9')")"; wv_scan env
+[ "$RC" -eq 0 ] && ! grep -q "$(printf '\033')" <<<"$OUT" && [ "$(tr '\r' '\n' <<<"$OUT" | grep -c '^Summary\. ')" -eq 1 ] && ok "2503-46 a reason cannot send a control code or a second Summary line" || bad "2503-46 a reason cannot send a control code or a second Summary line (rc=$RC)"
+{ awk 'BEGIN { for (i = 0; i < 1400; i++) print "# a comment line that is about fifty characters long" }'; wv_line "$WV_ID" App/Net.swift; } > "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 2 ] && grep -q 'compliance-waivers.txt is over 64 KB' <<<"$OUT" && ok "2503-47 a waiver past 64 KB is not read, and the report says so" || bad "2503-47 a waiver past 64 KB is not read, and the report says so (rc=$RC)"
+{ awk 'BEGIN { for (i = 0; i < 900; i++) print "# a comment line that is about fifty characters long" }'; printf '%s' "$(wv_line "$WV_ID" App/Net.swift)"; } > "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && ! grep -q '64 KB' <<<"$OUT" && ok "2503-48 a waiver on a last line without a newline, below 64 KB, is read" || bad "2503-48 a waiver on a last line without a newline, below 64 KB, is read (rc=$RC)"
+rm -rf "$D"
+# A submit hook. The project can write the file, so only the hook's own environment can make it count.
+D="$(wv_app "$(wv_line "$WV_ID" App/Net.swift)")"; WV_LOG="$(mktemp -d)"
+wv_hook() { local c="$1"; shift; OUT="$(printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$c" | env HOME="$WV_LOG" CLAUDE_PROJECT_DIR="$D" "$@" bash "$GUARD" 2>"$WV_LOG/err")"; RC=$?; ERR="$(cat "$WV_LOG/err")"; }
+for WV_F in 'fastlane deliver' 'APP_STORE_GUARD_WAIVERS=1 fastlane deliver' 'export APP_STORE_GUARD_WAIVERS=1; fastlane deliver' 'env APP_STORE_GUARD_WAIVERS=1 fastlane deliver'; do
+  wv_hook "$WV_F" A=1; [ "$RC" -eq 2 ] && ! grep -q '\[WAIVED\]' <<<"$ERR" && [ "$(grep -c 'compliance-waivers.txt was not read' <<<"$ERR")" -eq 1 ] && ok "2503-51 a hook reads no waiver file for ($WV_F)" || bad "2503-51 a hook reads no waiver file for ($WV_F) (rc=$RC)"
+done
+wv_hook 'fastlane deliver' APP_STORE_GUARD_WAIVERS=1
+[ "$RC" -eq 0 ] && grep -q "^  \[WAIVED\]   $WV_ID " <<<"$ERR" && grep -q 'waived 1 critical finding' <<<"$ERR" && ok "2503-52 a hook whose environment allows it honours the file, prints the critical on stderr and logs it" || bad "2503-52 a hook whose environment allows it honours the file, prints the critical on stderr and logs it (rc=$RC)"
+wv_hook 'fastlane deliver' APP_STORE_GUARD_WAIVERS=true; [ "$RC" -eq 2 ] && ok "2503-53 only the value 1 allows it" || bad "2503-53 only the value 1 allows it (rc=$RC)"
+rm -f "$D/compliance-waivers.txt"; wv_hook 'fastlane deliver' A=1; [ "$RC" -eq 2 ] && ! grep -q 'compliance-waivers' <<<"$ERR" && ok "2503-54 a hook says nothing about a file that is not there" || bad "2503-54 a hook says nothing about a file that is not there (rc=$RC)"
+rm -rf "$WV_LOG"
+for WV_F in 1 true yes off; do wv_line "$WV_ID" App/Net.swift > "$D/compliance-waivers.txt"; wv_scan env APP_STORE_GUARD_NO_WAIVERS="$WV_F"; [ "$RC" -eq 2 ] && ok "2503-55 APP_STORE_GUARD_NO_WAIVERS=$WV_F turns waivers off" || bad "2503-55 APP_STORE_GUARD_NO_WAIVERS=$WV_F turns waivers off (rc=$RC)"; done
+for WV_F in 0 ''; do wv_scan env APP_STORE_GUARD_NO_WAIVERS="$WV_F"; [ "$RC" -eq 0 ] && ok "2503-55 APP_STORE_GUARD_NO_WAIVERS='$WV_F' leaves them on" || bad "2503-55 APP_STORE_GUARD_NO_WAIVERS='$WV_F' leaves them on (rc=$RC)"; done
+# The file itself.
+wv_file() { wv_scan env; [ "$RC" -eq 2 ] && ! grep -q '\[WAIVED\]' <<<"$OUT" && grep -qF "Note. compliance-waivers.txt $2" <<<"$OUT" && ok "2503-56 $1 waives nothing and the report says why" || bad "2503-56 $1 waives nothing and the report says why (rc=$RC)"; }
+mv "$D/compliance-waivers.txt" "$D/real.txt"; ln -s real.txt "$D/compliance-waivers.txt"; wv_file "a symbolic link" "is a symbolic link"
+rm -f "$D/real.txt"; wv_file "a dangling link" "is a symbolic link"
+rm -f "$D/compliance-waivers.txt"; mkdir "$D/compliance-waivers.txt"; wv_file "a folder" "is not a regular file"
+rmdir "$D/compliance-waivers.txt"; mkfifo "$D/compliance-waivers.txt"; wv_file "a pipe" "is not a regular file"
+rm -f "$D/compliance-waivers.txt"; wv_line "$WV_ID" App/Net.swift > "$D/compliance-waivers.txt"
+if [ "$(id -u)" -ne 0 ]; then chmod 000 "$D/compliance-waivers.txt"; wv_file "an unreadable file" "cannot be read"; chmod 644 "$D/compliance-waivers.txt"; fi
+# What the report prints for a waived file, and for a line that did nothing.
+{ printf 'let a = 1\n'; awk 'BEGIN { for (i = 0; i < 23; i++) print "let u = \"https://staging.acme.io\"" }'; } > "$D/App/Net.swift"; wv_scan env
+grep -qE '^      lines\. 2, 3, 4, .*, 21 and 3 more$' <<<"$OUT" && ok "2503-57 the report lists the first 20 lines a waiver covers and counts the rest" || bad "2503-57 the report lists the first 20 lines a waiver covers and counts the rest"
+printf 'let allow = "localhost"\nlet b = 1\nlet api = "https://staging.acme.io"\n' > "$D/App/Net.swift"; wv_scan env
+grep -qx '      lines\. 1, 3' <<<"$OUT" && ok "2503-58 a second host in the waived file is listed" || bad "2503-58 a second host in the waived file is listed"
+wv_line "$WV_ID" App/Gone.swift >> "$D/compliance-waivers.txt"; wv_line "$WV_ID" App/Net.swift >> "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && grep -q 'line 2 was not used' <<<"$OUT" && ! grep -q 'line 1 was not used' <<<"$OUT" && grep -q 'line 3 was ignored, it repeats line 1' <<<"$OUT" && ok "2503-59 an unused or repeated line is named even when another line for that rule was used" || bad "2503-59 an unused or repeated line is named even when another line for that rule was used (rc=$RC)"
+wv_line "$WV_ID" App/Net.swift "$WV_SOON" "$(printf 'plain\302\233start\342\200\256bidi\342\200\250line\342\200\251para\342\201\246iso\330\234mark\233raw caf\303\251 end')" > "$D/compliance-waivers.txt"; wv_scan env
+[ "$RC" -eq 0 ] && grep -qF "$(printf 'plain start bidi line para iso mark raw caf\303\251 end')" <<<"$OUT" && ok "2503-60 C1, bidi and line separator characters leave the reason, letters stay" || bad "2503-60 C1, bidi and line separator characters leave the reason, letters stay (rc=$RC)"
+rm -rf "$D"
+# Only a listed critical rule can be waived. MANUAL-*, high rules and rules with a narrower recheck cannot.
+for WV_F in APPLE-MIN-DEPLOYMENT-TARGET-IOS13 APPLE-4.8-SOCIAL-LOGIN-ONLY ANDROID-FGS-SPECIAL-USE-UNDECLARED APPLE-IMAGEPLAYGROUND-IMAGECREATOR-DISCONTINUED APPLE-ACCOUNT-DELETION-WEAK BOTH-UNSAFE-DEEPLINK MANUAL-READINESS-MISSING APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS ANDROID-DEBUGGABLE-RELEASE BOTH-PLACEHOLDER APPLE-NOT-A-RULE; do
+  wv_case "2503-61 $WV_F cannot be waived" fires "$WV_F | App/Net.swift | $WV_SOON | $WV_WHY" "line 1 was ignored, $WV_F cannot be waived"
+done
+wv_case "2503-62 a dash waives nothing" fires "$WV_ID | - | $WV_SOON | $WV_WHY" 'a finding without a file cannot be waived'
+D="$(wv_app '')"; rm -f "$D/App/Net.swift"; printf 'IPHONEOS_DEPLOYMENT_TARGET = 12.0\n' > "$D/App/Old.xcconfig"; printf "platform :ios, '11.0'\n" > "$D/Podfile"
+wv_line APPLE-MIN-DEPLOYMENT-TARGET-IOS13 App/Old.xcconfig > "$D/compliance-waivers.txt"; wv_scan env
+! grep -q '\[WAIVED\]' <<<"$OUT" && grep -q '\[HIGH\] *APPLE-MIN-DEPLOYMENT-TARGET-IOS13 ' <<<"$OUT" && ok "2503-63 a waived xcconfig never hides a Podfile target" || bad "2503-63 a waived xcconfig never hides a Podfile target (rc=$RC)"
+rm -f "$D/Podfile" "$D/App/Old.xcconfig"; wv_line MANUAL-READINESS-MISSING - > "$D/compliance-waivers.txt"; wv_scan env APP_STORE_GUARD_REQUIRE_READINESS=1
+[ "$RC" -eq 2 ] && grep -q '\[CRITICAL\] MANUAL-READINESS-MISSING ' <<<"$OUT" && ok "2503-64 a manual readiness failure is never waived" || bad "2503-64 a manual readiness failure is never waived (rc=$RC)"
+rm -rf "$D"
+D="$(wv_app "$(wv_line APPLE-5.1.1-MISSING-USAGE-DESCRIPTION App/Net.swift)")"; printf 'let p = PHPhotoLibrary.shared()\n' > "$D/App/Net.swift"; wv_scan env
+grep -q '\[HIGH\] *APPLE-5.1.1-MISSING-USAGE-DESCRIPTION ' <<<"$OUT" && ! grep -q '\[WAIVED\]' <<<"$OUT" && ok "2503-68 a high finding of a listed rule still fires" || bad "2503-68 a high finding of a listed rule still fires (rc=$RC)"
+rm -rf "$D"
+# Each listed rule must recheck with the regex and the file set its trigger reads.
+OUT="$(python3 - "$GUARD" <<'WVPY'
+import re, sys
+lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+found = re.search(r"^WAIVABLE='([^']*)'", "\n".join(lines), re.M)
+ids = found.group(1).split() if found else []
+reads = {"src": ("grep_has", "code_has"), "release": ("release_string_has",)}
+seen = set()
+for n, line in enumerate(lines):
+    m = re.search(r'finding critical "([^"]+)".*" (?:(src) (.+?)|at "[$]\w+" (\S+) (release|perm|perm-manifest|cookie))$', line)
+    if not m or m[1] not in ids:
+        continue
+    kind, rx = m[2] or m[5], m[3] or m[4]
+    near = "\n".join(lines[max(0, n - 5) : n + 1])
+    want = {"perm": f"permission_at {rx})", "perm-manifest": f"permission_at {rx} manifest)", "cookie": f"web_cookie_at {rx})"}.get(kind)
+    if (want in near) if want else any(f"{r} {rx}" in near for r in reads[kind]):
+        seen.add(m[1])
+    else:
+        print("differs", m[1], n + 1)
+print("listed", len(ids), "same", len(seen))
+WVPY
+)"
+WV_N="$(sed -n 's/^listed \([1-9][0-9]*\) same .*/\1/p' <<<"$OUT")"
+[ "$OUT" = "listed $WV_N same $WV_N" ] && ok "2503-65 every listed rule rechecks with what its trigger reads" || bad "2503-65 every listed rule rechecks with what its trigger reads ($OUT)"
+wv_case "2503-69 a line past 4096 characters waives nothing" fires "$WV_ID | App/Net.swift | $WV_SOON | long$(printf '%60000s' '')reason" 'line 1 was ignored, it is longer than 4096 characters'
+# Fleet Sweep matches a signed waiver on the file line, so a manifest finding must not gain one.
+D="$(mktemp -d)"; mkdir -p "$D/App"; printf '%s' "$PLIST_EMPTY" > "$D/App/Info.plist"
+printf '<?xml version="1.0"?><plist version="1.0"><dict><key>NSPrivacyTracking</key><true/></dict></plist>' > "$D/App/PrivacyInfo.xcprivacy"
+wv_scan env; WV_F="$(grep -A1 -E '\[(CRITICAL|HIGH|MEDIUM)\] *APPLE-ITMS-91064-' <<<"$OUT")"
+[ -n "$WV_F" ] && ! grep -q '^ *file\. ' <<<"$WV_F" && ok "2503-70 a privacy manifest finding prints no file line" || bad "2503-70 a privacy manifest finding prints no file line"
+rm -rf "$D"
+# A cookie waiver leaves the framework code of a synced web build out of the recheck, as the rule does (#2506).
+for WV_F in one:src/a.js one:src/b.js both: bundle:ios/App/App/public/app.js; do
+  D="$(mktemp -d)"; mkdir -p "$D/src" "$D/ios/App/App/public"; printf '{"name":"x","dependencies":{"@capacitor/core":"^8.0.0"}}' > "$D/package.json"
+  printf '{"appId":"a.b","webDir":"dist"}' > "$D/capacitor.config.json"
+  printf 'document.cookie = "a=1";\n' | tee "$D/src/a.js" > "$D/src/b.js"
+  printf 'x=document.cookie.match(/__FIREBASE_DEFAULTS__=([^;]+)/);\n' > "$D/ios/App/App/public/app.js"
+  [ "${WV_F%%:*}" != bundle ] || printf 'document.cookie = "app=1";\n' >> "$D/ios/App/App/public/app.js"
+  for WV_G in src/a.js src/b.js; do [ "${WV_F#*:}" = "$WV_G" ] || wv_line WEB-COOKIE-CONSENT "$WV_G"; done > "$D/compliance-waivers.txt"; wv_scan env
+  if [ "${WV_F%%:*}" = both ]; then grep -q '\[WAIVED\]   WEB-COOKIE-CONSENT ' <<<"$OUT" && ! grep -q '\[CRITICAL\] WEB-COOKIE-CONSENT ' <<<"$OUT"
+  else wv_block WEB-COOKIE-CONSENT "${WV_F#*:}"; fi && ok "2503-71 a cookie waiver, ${WV_F%%:*} ${WV_F#*:}" || bad "2503-71 a cookie waiver, ${WV_F%%:*} ${WV_F#*:}"
+  rm -rf "$D"
+done
+# A sandbox that allows writes in TMPDIR only. The macOS /bin/bash has no temp file for a here-string there.
+if command -v sandbox-exec >/dev/null 2>&1; then
+  D="$(wv_app "$(wv_line "$WV_ID" App/Net.swift)")"; WV_TMP="$(cd "$(mktemp -d)" && pwd -P)"
+  WV_SB="(version 1)(allow default)(deny file-write*)(allow file-write* (subpath \"$WV_TMP\") (subpath \"/dev\"))"
+  OUT="$(TMPDIR="$WV_TMP" sandbox-exec -p "$WV_SB" /bin/bash "$GUARD" "$D" 2>&1)"; RC=$?
+  [ "$RC" -eq 0 ] && grep -q '\[WAIVED\]' <<<"$OUT" && ok "2503-66 a waiver holds where only TMPDIR can be written" || bad "2503-66 a waiver holds where only TMPDIR can be written (rc=$RC)"
+  wv_host App/Zed.swift; OUT="$(TMPDIR="$WV_TMP" sandbox-exec -p "$WV_SB" /bin/bash "$GUARD" "$D" 2>&1)"; RC=$?
+  wv_block "$WV_ID" App/Zed.swift:1 && ok "2503-67 another file still blocks where only TMPDIR can be written" || bad "2503-67 another file still blocks where only TMPDIR can be written (rc=$RC)"
+  rm -rf "$D" "$WV_TMP"
+fi
+
 # ===== Issue 842. Findings lead the report, critical first, each with the file that triggered it. =====
 D="$(mk_ios_bad)"
 OUT="$(bash "$GUARD" "$D" 2>&1)"
@@ -4279,6 +4603,7 @@ shapes = {
   "codex": {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": cwd},
   "gemini": {"hook_event_name": "BeforeTool", "tool_name": "run_shell_command", "tool_input": {"command": cmd}, "cwd": cwd},
   "cursor": {"hook_event_name": "beforeShellExecution", "command": cmd, "cwd": cwd},
+  "antigravity": {"hookEventName": "PreToolUse", "toolCall": {"id": "toolu_01", "name": "run_command", "args": {"CommandLine": cmd}}, "cwd": cwd, "workspacePaths": [cwd]},
   "copilot-str": {"toolName": "bash", "toolArgs": json.dumps({"command": cmd}), "cwd": cwd},
   "copilot-obj": {"toolName": "bash", "toolArgs": {"command": cmd}, "cwd": cwd},
   "grok": {"hookEventName": "PreToolUse", "toolName": "run_terminal_command", "toolInput": {"command": cmd}, "cwd": cwd},
@@ -4291,6 +4616,7 @@ shapes = {
   "windsurf": {"agent_action_name": "pre_run_command", "tool_info": {"command_line": cmd, "cwd": cwd}},
   "vscode": {"hook_event_name": "PreToolUse", "tool_name": "runInTerminal", "tool_input": {"command": cmd}, "cwd": cwd},
   "kiro": {"hook_event_name": "preToolUse", "tool_name": "execute_bash", "tool_input": {"command": cmd}, "cwd": cwd},
+  "antigravity-read": {"hookEventName": "PreToolUse", "toolCall": {"id": "toolu_02", "name": "read_file", "args": {"CommandLine": cmd, "Path": "x"}}, "cwd": cwd, "workspacePaths": [cwd]},
   "goose": {"hook_event_name": "PreToolUse", "tool_name": "shell", "tool_input": {"command": cmd}, "working_dir": cwd},
   "grok-read": {"hookEventName": "PreToolUse", "toolName": "Read", "toolInput": {"command": cmd, "path": "x"}, "cwd": cwd},
   "windsurf-read": {"agent_action_name": "pre_read_code", "tool_info": {"file_path": cmd, "cwd": cwd}},
@@ -4307,10 +4633,12 @@ for tier in "$PATH" "$NOJQ"; do
     RC="$( cd /tmp && harness_payload "$kind" "$SUB" "$D" | env -u CLAUDE_PROJECT_DIR PATH="$tier" bash "$GUARD" >/dev/null 2>&1; echo $? )"
     [ "$RC" = "2" ] && ok "h-$kind blocks a submit command and scans the payload cwd (tier=$tn)" || bad "h-$kind blocks a submit command and scans the payload cwd (tier=$tn rc=$RC)"
   done
-  for kind in write gemini-write copilot-edit grok-read grok-readfile windsurf-read; do
+  for kind in write gemini-write copilot-edit grok-read grok-readfile windsurf-read antigravity-read; do
     OUT="$( cd /tmp && harness_payload "$kind" "$SUB" "$D" | env -u CLAUDE_PROJECT_DIR PATH="$tier" bash "$GUARD" 2>&1 )"; RC=$?
     [ "$RC" = "0" ] && [ -z "$OUT" ] && ok "h-$kind a non-shell tool stays silent (tier=$tn)" || bad "h-$kind a non-shell tool stays silent (tier=$tn rc=$RC)"
   done
+  OUT="$( cd /tmp && harness_payload antigravity "$SUB" "$D" | env -u CLAUDE_PROJECT_DIR PATH="$tier" bash "$GUARD" 2>/dev/null )"; RC=$?
+  [ "$RC" = "0" ] && grep -q '^{"decision":"deny",' <<<"$OUT" && ok "h-antigravity denies a submit on exit 0 and scans the payload cwd (tier=$tn)" || bad "h-antigravity denies a submit on exit 0 and scans the payload cwd (tier=$tn rc=$RC)"
   RC="$( cd /tmp && harness_payload codex "ls -la" "$D" | env -u CLAUDE_PROJECT_DIR PATH="$tier" bash "$GUARD" >/dev/null 2>&1; echo $? )"
   [ "$RC" = "0" ] && ok "h-ordinary an ordinary command stays silent (tier=$tn)" || bad "h-ordinary an ordinary command stays silent (tier=$tn rc=$RC)"
 done
@@ -4371,6 +4699,58 @@ rr_run "$D"
 rm -rf "$D"
 D="$(mk_ios_clean)"; rr_run "$D"
 ! rr_has 'MISSING-USAGE-DESCRIPTION' && ! rr_has 'NO-ACCOUNT-DELETION' && [ "$RC" -eq 0 ] && ok "rr-A02-4 the clean iOS fixture stays clean" || bad "rr-A02-4 the clean iOS fixture stays clean (rc=$RC)"
+rm -rf "$D"
+# Deletion flows named the way apps name screens and routes, not only deleteAccount.
+D="$(mk_rr_ios '' 'class Session { func signIn() {} func removeAccount() async {} }
+struct DeleteAccountView: View { var body: some View { Button("Delete Account", role: .destructive) {} } }')"
+rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-10 a DeleteAccountView counts as account deletion" || bad "rr-A02-10 a DeleteAccountView counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+let page = AccountDeletionWebview(url: "https://example.org/account-deletion")')"
+rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-11 an AccountDeletionWebview counts as account deletion" || bad "rr-A02-11 an AccountDeletionWebview counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} func removeAccount() {} }
+// struct DeleteAccountView comes later')"
+rr_run "$D"
+rr_has 'APPLE-5.1.1-NO-ACCOUNT-DELETION' && ok "rr-A02-12 removeAccount alone and a commented DeleteAccountView still raise the finding" || bad "rr-A02-12 removeAccount alone and a commented DeleteAccountView still raise the finding (rc=$RC)"
+rm -rf "$D"
+# The new deletion names also reach the weak-deletion check, so a mailto or deactivate flow is still reported.
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+struct DeleteAccountView: View { var body: some View { Link("Email us", destination: URL(string: "mailto:support@example.com")!) } }')"
+rr_run "$D"
+rr_has 'APPLE-ACCOUNT-DELETION-WEAK' && ! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-13 a DeleteAccountView that only opens a mailto is a weak deletion" || bad "rr-A02-13 a DeleteAccountView that only opens a mailto is a weak deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+func requestAccountDeletion() { api.post("/me/deactivate") }')"
+rr_run "$D"
+rr_has 'APPLE-ACCOUNT-DELETION-WEAK' && ok "rr-A02-14 an account deletion request that only deactivates is a weak deletion" || bad "rr-A02-14 an account deletion request that only deactivates is a weak deletion (rc=$RC)"
+rm -rf "$D"
+# Every spelling DEL_FLOW_RE accepts, one at a time.
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+func delete_user() {}')"; rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-15 func delete_user() {} counts as account deletion" || bad "rr-A02-15 func delete_user() {} counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+struct DeleteUserView {}')"; rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-16 struct DeleteUserView {} counts as account deletion" || bad "rr-A02-16 struct DeleteUserView {} counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+func deleteMyAccount() {}')"; rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-17 func deleteMyAccount() {} counts as account deletion" || bad "rr-A02-17 func deleteMyAccount() {} counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+func delete_my_account() {}')"; rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-18 func delete_my_account() {} counts as account deletion" || bad "rr-A02-18 func delete_my_account() {} counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+let p = "/account-deletion"')"; rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-19 let p = /account-deletion counts as account deletion" || bad "rr-A02-19 let p = /account-deletion counts as account deletion (rc=$RC)"
+rm -rf "$D"
+D="$(mk_rr_ios '' 'class A { func signIn() {} }
+let e = "account_deletion"')"; rr_run "$D"
+! rr_has 'NO-ACCOUNT-DELETION' && ok "rr-A02-20 let e = account_deletion counts as account deletion" || bad "rr-A02-20 let e = account_deletion counts as account deletion (rc=$RC)"
 rm -rf "$D"
 
 # A02b a purpose string that exists only in InfoPlist.strings satisfies nothing, Apple reads Info.plist (ITMS-90683)
@@ -4741,6 +5121,7 @@ kind, cmd, cwd, tool = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 shapes = {
   "bash": {"tool_name": tool, "tool_input": {"command": cmd}, "cwd": cwd},
   "cursor": {"hook_event_name": "beforeShellExecution", "command": cmd, "cwd": cwd},
+  "antigravity": {"hookEventName": "PreToolUse", "toolCall": {"id": "toolu_01", "name": "run_command", "args": {"CommandLine": cmd}}, "cwd": cwd, "workspacePaths": [cwd]},
   "copilot-str": {"toolName": "bash", "toolArgs": json.dumps({"command": cmd}), "cwd": cwd},
 }
 print(json.dumps(shapes[kind]))' "$1" "$2" "$3" "${4:-Bash}"
@@ -4869,6 +5250,165 @@ OUTJ="$( cd /tmp && cx_payload cursor "$FL deliver" "$EMPTY" | env -u CLAUDE_PRO
 printf '%s' "$OUTJ" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("permission")=="allow" else 1)' && [ "$RC" -eq 0 ] && grep -q 'NOT CHECKED' "$ERRF" && ok "cx11-3 a NOT CHECKED Cursor submit still prints valid JSON" || bad "cx11-3 a NOT CHECKED Cursor submit still prints valid JSON (rc=$RC out=${OUTJ:0:60})"
 OUTJ="$( cd /tmp && cx_payload cursor "$FL deliver" "$CLEAN" | env CLAUDE_PROJECT_DIR="$CLEAN" PATH="$CX_NOTOOLS" bash "$GUARD" 2>"$ERRF" )"; RC=$?
 [ "$OUTJ" = '{"permission":"allow"}' ] && [ "$RC" -eq 0 ] && ok "cx11-4 the no-tools tier also answers Cursor with JSON" || bad "cx11-4 the no-tools tier also answers Cursor with JSON (rc=$RC out=${OUTJ:0:60})"
+# CX11b Antigravity PreToolUse always gets decision JSON on stdout, the report on stderr
+OUTJ="$( cd /tmp && cx_payload antigravity "$FL deliver" "$CLEAN" | env -u CLAUDE_PROJECT_DIR bash "$GUARD" 2>"$ERRF" )"; RC=$?
+printf '%s' "$OUTJ" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("decision")=="allow" else 1)' && [ "$RC" -eq 0 ] && grep -q 'CLEAR' "$ERRF" && ok "cx11b-1 an allowed Antigravity submit prints decision allow JSON" || bad "cx11b-1 an allowed Antigravity submit prints decision allow JSON (rc=$RC out=${OUTJ:0:60})"
+OUTJ="$( cd /tmp && cx_payload antigravity "$FL deliver" "$D" | env -u CLAUDE_PROJECT_DIR bash "$GUARD" 2>"$ERRF" )"; RC=$?
+printf '%s' "$OUTJ" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("decision")=="deny" and d.get("reason") else 1)' && [ "$RC" -eq 0 ] && grep -q 'BLOCKED' "$ERRF" && ok "cx11b-2 a blocked Antigravity submit prints decision deny JSON and exits 0" || bad "cx11b-2 a blocked Antigravity submit prints decision deny JSON and exits 0 (rc=$RC out=${OUTJ:0:60})"
+OUTJ="$( cd /tmp && cx_payload antigravity "$FL deliver" "$EMPTY" | env -u CLAUDE_PROJECT_DIR bash "$GUARD" 2>"$ERRF" )"; RC=$?
+printf '%s' "$OUTJ" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("decision")=="allow" else 1)' && [ "$RC" -eq 0 ] && grep -q 'NOT CHECKED' "$ERRF" && ok "cx11b-3 a NOT CHECKED Antigravity submit still prints valid JSON" || bad "cx11b-3 a NOT CHECKED Antigravity submit still prints valid JSON (rc=$RC out=${OUTJ:0:60})"
+OUTJ="$( cd /tmp && cx_payload antigravity "$FL deliver" "$CLEAN" | env CLAUDE_PROJECT_DIR="$CLEAN" PATH="$CX_NOTOOLS" bash "$GUARD" 2>"$ERRF" )"; RC=$?
+[ "$OUTJ" = '{"decision":"allow"}' ] && [ "$RC" -eq 0 ] && ok "cx11b-4 the no-tools tier also answers Antigravity with JSON" || bad "cx11b-4 the no-tools tier also answers Antigravity with JSON (rc=$RC out=${OUTJ:0:60})"
+# CX11c every Antigravity deny exits 0 with one JSON object as the only stdout, whatever parser reads the payload.
+agy_case() {  # $1 label, $2 want (deny, allow, silent or exit2), $3 payload, then env assignments
+  local label="$1" want="$2" body="$3" out rc got; shift 3
+  out="$( cd "$EMPTY" && printf '%s' "$body" | env -u CLAUDE_PROJECT_DIR "$@" bash "$GUARD" 2>"$ERRF" )"; rc=$?
+  got="$(printf '%s' "$out" | python3 -c 'import json,sys
+t=sys.stdin.read()
+try: print(json.loads(t).get("decision") if t else "silent")
+except ValueError: print("prose")')"
+  [ "$rc" -eq 2 ] && [ "$got" = "silent" ] && got="exit2"
+  { [ "$want" = "exit2" ] || [ "$rc" -eq 0 ]; } && [ "$got" = "$want" ] && ok "$label" || bad "$label (want=$want got=$got rc=$rc)"
+}
+CX_NOJQ="$(mktemp -d)"; for b in "$CX_NOTOOLS"/*; do ln -s "$b" "$CX_NOJQ/${b##*/}"; done
+ln -s "$(pyenv which python3 2>/dev/null || command -v python3)" "$CX_NOJQ/python3"
+BRKP="$(mktemp -d)"; BRK="$BRKP/a [b] c"; cp -R "$D" "$BRK"
+SUBJ="\"args\":{\"CommandLine\":\"$FL deliver\"}"
+RUNC="\"toolCall\":{\"name\":\"run_command\",$SUBJ}"
+for tier in "$PATH" "$CX_NOJQ" "$CX_NOTOOLS"; do
+  case "$tier" in "$CX_NOJQ") tn=python3 ;; "$CX_NOTOOLS") tn=no-tools ;; *) tn=jq ;; esac
+  agy_case "cx11c-1 no hookEventName is still answered with a deny (tier=$tn)" deny "{$RUNC,\"cwd\":\"$D\"}" PATH="$tier"
+  agy_case "cx11c-2 an empty cwd falls back to workspacePaths (tier=$tn)" deny "{$RUNC,\"hookEventName\":\"PreToolUse\",\"cwd\":\"\",\"workspacePaths\":[\"$D\"]}" PATH="$tier"
+  agy_case "cx11c-3 a toolCall with no name is scanned (tier=$tn)" deny "{\"toolCall\":{$SUBJ},\"hookEventName\":\"PreToolUse\",\"cwd\":\"$D\"}" PATH="$tier"
+  agy_case "cx11c-4 a nested command key does not hide CommandLine (tier=$tn)" deny "{\"toolCall\":{\"name\":\"run_command\",\"args\":{\"CommandLine\":\"$FL deliver\",\"env\":{\"command\":\"ls\"}}},\"hookEventName\":\"PreToolUse\",\"cwd\":\"$D\"}" PATH="$tier"
+  agy_case "cx11c-5 another toolCall tool stays silent (tier=$tn)" silent "{\"toolCall\":{\"name\":\"read_file\",$SUBJ},\"hookEventName\":\"PreToolUse\",\"cwd\":\"$D\"}" PATH="$tier"
+  agy_case "cx11c-6 a Claude Code payload with a stray toolCall still exits 2 (tier=$tn)" exit2 "{\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"$FL deliver\"},$RUNC,\"hookEventName\":\"PreToolUse\"}" PATH="$tier" CLAUDE_PROJECT_DIR="$D"
+  agy_case "cx11c-7 a top-level command with a toolCall that has no command line still exits 2 (tier=$tn)" exit2 "{\"toolCall\":{\"id\":\"1\"},\"command\":\"$FL deliver\"}" PATH="$tier" CLAUDE_PROJECT_DIR="$D"
+  agy_case "cx11c-8 an empty tool_input beside a stray toolCall stays silent (tier=$tn)" silent "{\"tool_name\":\"Bash\",\"tool_input\":{},$RUNC}" PATH="$tier" CLAUDE_PROJECT_DIR="$D"
+done
+agy_case "cx11c-9 BLOCK_UNCHECKED denies on exit 0" deny "{$RUNC,\"cwd\":\"$EMPTY\"}" APP_STORE_GUARD_BLOCK_UNCHECKED=1
+agy_case "cx11c-10 required readiness denies on exit 0" deny "{$RUNC,\"cwd\":\"$CLEAN\"}" APP_STORE_GUARD_REQUIRE_READINESS=1
+printf '{"enforce":true,"checks":{}}' > "$CLEAN/.app-review-readiness.json"
+agy_case "cx11c-11 an enforced readiness file denies on exit 0" deny "{$RUNC,\"cwd\":\"$CLEAN\"}"
+# The trap is set just before the guard opens fd 3, so the first find that sees fd 3 holds the scan for the signal.
+SLOWB="$(mktemp -d)"; RFIND="$(command -v find)"
+printf '#!/bin/bash\nif [ ! -e "%s/started" ] && { : >&3; } 2>/dev/null; then touch "%s/started"; sleep 2; fi\nexec "%s" "$@"\n' "$SLOWB" "$SLOWB" "$RFIND" > "$SLOWB/find"; chmod +x "$SLOWB/find"
+for sig in TERM INT; do
+  for shape in antigravity claude; do
+    rm -f "$SLOWB/started"
+    if [ "$shape" = antigravity ]; then printf '{%s,"cwd":"%s"}' "$RUNC" "$D" > "$SLOWB/in"; else cx_payload bash "$FL deliver" "$D" > "$SLOWB/in"; fi
+    python3 - "$GUARD" "$SLOWB" "$sig" <<'PY' > "$SLOWB/res"
+import json, os, signal, subprocess, sys, time
+guard, box, sig = sys.argv[1:4]
+env = dict(os.environ, PATH=box + os.pathsep + os.environ["PATH"])
+env.pop("CLAUDE_PROJECT_DIR", None)
+with open(box + "/in") as src:
+    p = subprocess.Popen(["bash", guard], stdin=src, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, text=True,
+                         preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+end = time.time() + 60
+while not os.path.exists(box + "/started") and time.time() < end:
+    time.sleep(0.05)
+time.sleep(0.3)
+p.send_signal(getattr(signal, "SIG" + sig))
+out = p.communicate(timeout=120)[0]
+print(p.returncode, json.loads(out)["decision"] if out else "silent")
+PY
+    want="0 deny"; [ "$shape" = claude ] && want="143 silent"
+    [ "$(cat "$SLOWB/res")" = "$want" ] && ok "cx11c-12 $sig during the scan, $shape gets $want" || bad "cx11c-12 $sig during the scan, $shape gets $want (got $(cat "$SLOWB/res"))"
+  done
+done
+# CX11d another tool's payload with a stray toolCall keeps exit 2, whichever of its own keys it carries
+CJ="\"$FL deliver\""; NLS='\nls'; ESCF='\u0066'
+for tier in "$PATH" "$CX_NOJQ" "$CX_NOTOOLS"; do
+  case "$tier" in "$CX_NOJQ") tn=python3 ;; "$CX_NOTOOLS") tn=no-tools ;; *) tn=jq ;; esac
+  agy_case "cx11d-1 Copilot with a stray toolCall exits 2 (tier=$tn)" exit2 "{\"toolName\":\"bash\",\"toolArgs\":{\"command\":$CJ},$RUNC}" PATH="$tier" CLAUDE_PROJECT_DIR="$D"
+  agy_case "cx11d-2 Grok with a stray toolCall exits 2 (tier=$tn)" exit2 "{$RUNC,\"hookEventName\":\"PreToolUse\",\"toolName\":\"run_terminal_command\",\"toolInput\":{\"command\":$CJ}}" PATH="$tier" CLAUDE_PROJECT_DIR="$D"
+  agy_case "cx11d-3 Windsurf with a stray toolCall exits 2 (tier=$tn)" exit2 "{\"agent_action_name\":\"pre_run_command\",\"tool_info\":{\"command_line\":$CJ},$RUNC}" PATH="$tier" CLAUDE_PROJECT_DIR="$D"
+  agy_case "cx11d-4 a submit on the first of several lines is denied (tier=$tn)" deny "{\"toolCall\":{\"name\":\"run_command\",\"args\":{\"CommandLine\":\"$FL deliver$NLS\"}},\"cwd\":\"$D\"}" PATH="$tier"
+  agy_case "cx11d-5 a submit written with a unicode escape is denied (tier=$tn)" deny "{\"toolCall\":{\"name\":\"run_command\",\"args\":{\"CommandLine\":\"$ESCF${FL#f} deliver\"}},\"cwd\":\"$D\"}" PATH="$tier"
+  agy_case "cx11d-6 a cwd that is no folder falls back to workspacePaths (tier=$tn)" deny "{$RUNC,\"cwd\":\"/no/such/folder\",\"workspacePaths\":[\"$D\"]}" PATH="$tier"
+  agy_case "cx11d-7 the first real workspacePaths entry is scanned (tier=$tn)" deny "{$RUNC,\"workspacePaths\":[\"/no/such/folder\", \"$BRK\", \"$CLEAN\"]}" PATH="$tier"
+  agy_case "cx11d-8 a real cwd wins over workspacePaths (tier=$tn)" allow "{$RUNC,\"workspacePaths\":[\"$D\"],\"cwd\":\"$EMPTY\"}" PATH="$tier"
+done
+NLF='\n\nls'; BADB="$(python3 -c 'import sys; sys.stdout.buffer.write(bytes([255, 254]))')"
+for tier in "$PATH" "$CX_NOJQ" "$CX_NOTOOLS"; do
+  case "$tier" in "$CX_NOJQ") tn=python3 ;; "$CX_NOTOOLS") tn=no-tools ;; *) tn=jq ;; esac
+  agy_case "cx11d-10 a folder name that holds a blank line is left out (tier=$tn)" deny "{$RUNC,\"cwd\":\"$EMPTY$NLF\",\"workspacePaths\":[\"$D\"]}" PATH="$tier"
+done
+ACC="$(mktemp -d)/caf$(printf '\303\251')"; cp -R "$D" "$ACC"
+for tier in "$PATH" "$CX_NOJQ" "$CX_NOTOOLS"; do
+  case "$tier" in "$CX_NOJQ") tn=python3 ;; "$CX_NOTOOLS") tn=no-tools ;; *) tn=jq ;; esac
+  agy_case "cx11d-11 a submit with bytes that are not UTF-8 is denied, the accented folder is kept (tier=$tn)" deny "{\"toolCall\":{\"name\":\"run_command\",\"args\":{\"CommandLine\":\"$FL deliver $BADB\"}},\"cwd\":\"$ACC\"}" LC_ALL=en_US.UTF-8 PATH="$tier"
+  for ev in first last; do
+    CJB="\"command\":\"$FL deliver $BADB\",\"cwd\":\"$ACC\""; EVB='"hook_event_name":"beforeShellExecution"'
+    [ "$ev" = first ] && CJB="{$EVB,$CJB}" || CJB="{$CJB,$EVB}"
+    OUTJ="$( cd "$EMPTY" && printf '%s' "$CJB" | env CLAUDE_PROJECT_DIR="$ACC" LC_ALL=en_US.UTF-8 PATH="$tier" bash "$GUARD" 2>"$ERRF" )"
+    case "$OUTJ" in '{"permission":"deny"'*) ok "cx11d-14 the same for Cursor, event $ev (tier=$tn)" ;; *) bad "cx11d-14 the same for Cursor, event $ev (tier=$tn out=${OUTJ:0:60})" ;; esac
+  done
+  agy_case "cx11d-15 the same for Claude Code (tier=$tn)" exit2 "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"$FL deliver $BADB\"}}" LC_ALL=en_US.UTF-8 PATH="$tier" CLAUDE_PROJECT_DIR="$ACC"
+done
+rm -rf "${ACC%/*}"
+# A second signal that lands after the guard decided to reply and before the reply is out.
+cat > "$SLOWB/env2" <<'ENVF'
+printf() { case "$1" in '{"decision"'*|'{"permission"'*) kill -HUP $$ ;; esac; builtin printf "$@"; }
+ENVF
+agy_case "cx11d-12 a signal just before the reply never loses it" deny "{$RUNC,\"cwd\":\"$D\"}" BASH_ENV="$SLOWB/env2"
+if command -v sandbox-exec >/dev/null 2>&1; then
+  SBT="(version 1)(allow default)(deny file-write*)(allow file-write* (subpath \"$(cd "${TMPDIR:-/tmp}" && pwd -P)\") (literal \"/dev/null\") (literal \"/dev/dtracehelper\"))"
+  OUTJ="$( cd "$EMPTY" && printf '{%s,"cwd":"%s"}' "$RUNC" "$D" | env -u CLAUDE_PROJECT_DIR PATH="$CX_NOTOOLS" /usr/bin/sandbox-exec -p "$SBT" /bin/bash "$GUARD" 2>"$ERRF" )"
+  case "$OUTJ" in '{"decision":"deny"'*) ok "cx11d-13 the no-tools tier keeps the folder when only TMPDIR can be written" ;; *) bad "cx11d-13 the no-tools tier keeps the folder when only TMPDIR can be written (out=${OUTJ:0:60})" ;; esac
+fi
+# With no report buffer the live report must stay off stdout. Only sandbox-exec can refuse the buffer, so this runs on macOS.
+if [ -n "${SB610:-}" ]; then
+  OUTJ="$( cd "$EMPTY" && printf '{%s,"cwd":"%s"}' "$RUNC" "$D" | env -u CLAUDE_PROJECT_DIR sandbox-exec -p "$P610" bash "$GUARD" 2>"$ERRF" )"; RC=$?
+  printf '%s' "$OUTJ" | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin)["decision"]=="deny" else 1)' 2>/dev/null && [ "$RC" -eq 0 ] && grep -q 'no temp file available for buffering' "$ERRF" \
+    && ok "cx11d-9 an unbuffered Antigravity deny is still the only stdout" || bad "cx11d-9 an unbuffered Antigravity deny is still the only stdout (rc=$RC out=${OUTJ:0:60})"
+fi
+# CX11e the block message names the findings on the report's finding lines and nothing else
+for shape in cursor antigravity; do
+  for app in "$D" "$EMPTY"; do
+    [ "$app" = "$D" ] && what="a blocked app" || what="an unchecked app"
+    OUTJ="$( cd "$EMPTY" && cx_payload "$shape" "$FL deliver" "$app" | env -u CLAUDE_PROJECT_DIR APP_STORE_GUARD_BLOCK_UNCHECKED=1 bash "$GUARD" 2>"$ERRF" )"
+    printf '%s' "$OUTJ" | python3 -c '
+import json, pathlib, re, sys
+d = json.load(sys.stdin)
+said = (d.get("reason") or d.get("agent_message")).split("Critical findings. ")[1].split("Fix each")[0].split()
+want = sorted(set(re.findall(r"(?m)^  \[CRITICAL\] (\S+)  ", pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))))
+sys.exit(0 if sorted(said) == (want or ["listed.", "none"]) else 1)' "$ERRF" 2>/dev/null \
+      && ok "cx11e $shape names only real finding IDs for $what" || bad "cx11e $shape names only real finding IDs for $what (out=${OUTJ:0:500})"
+  done
+done
+# CX11f a signal to the whole process group still gives one JSON object. A child that was just forked can run the trap before
+# bash resets it. That race is rare, so the shadowed find below signals the group and then runs the guard's own trap in a child.
+cat > "$SLOWB/env" <<'ENVF'
+trap() { case "$1" in *emit_report*) GUARD_TRAP="$1" ;; esac; builtin trap "$@"; }
+find() {
+  if [ "$BASH_SUBSHELL" -gt 0 ] && [ -n "${GUARD_TRAP:-}" ] && [ ! -e "$SLOWB/child" ] && { : >&3; } 2>/dev/null; then
+    touch "$SLOWB/child"; builtin trap '' TERM; kill -TERM "-$$"; eval "$GUARD_TRAP"
+  fi
+  command find "$@"
+}
+ENVF
+for shape in cursor antigravity; do
+  rm -f "$SLOWB/child"; cx_payload "$shape" "$FL deliver" "$D" > "$SLOWB/in"
+  SLOWB="$SLOWB" python3 - "$GUARD" "$SLOWB" <<'PY' > "$SLOWB/res" 2>&1
+import json, os, subprocess, sys
+guard, box = sys.argv[1:3]
+env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+env["BASH_ENV"] = box + "/env"
+with open(box + "/in") as src:
+    r = subprocess.run(["bash", guard], stdin=src, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, text=True, start_new_session=True, timeout=120)
+try:
+    d = json.loads(r.stdout)
+    said = d.get("decision") or d.get("permission")
+except ValueError:
+    said = "%d replies" % r.stdout.count("{")
+print(r.returncode, said, "child" if os.path.exists(box + "/child") else "no child")
+PY
+  want="0 deny child"; [ "$shape" = cursor ] && want="143 deny child"
+  [ "$(cat "$SLOWB/res")" = "$want" ] && ok "cx11f a process-group signal gives $shape one JSON object" || bad "cx11f a process-group signal gives $shape one JSON object (want=$want got=$(cat "$SLOWB/res"))"
+done
+rm -rf "$SLOWB" "$CX_NOJQ" "$BRKP"
 rm -rf "$CLEAN" "$D" "$EMPTY" "$ERRF"
 
 # CX16 a managed Expo config with single-quoted keys is read like a double-quoted one
@@ -6950,6 +7490,1240 @@ void open(Holder holder) {
 printf "import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';\nimport 'model.dart';\npart 'paywall.dart';\n" > "$D/lib/main.dart"
 printf "class FakeUi { void presentPaywall() {} }\nclass Holder { Holder(this.RevenueCatUI); final FakeUi RevenueCatUI; }\n" > "$D/lib/model.dart"
 gs_check "subt-278 a Dart object pattern variable shadows RevenueCatUI" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# issue #2455. Same one-level barrel as subt-127, in the extensions the source list does not read.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/iap.mjs"
+gs_clear "subt-281 a Capacitor paywall behind a .mjs barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf "module.exports = require('@revenuecat/purchases-capacitor-ui');\n" > "$D/src/iap.cjs"
+gs_check "subt-282 a CommonJS .cjs barrel is not followed, so the paywall is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/iap.cts"
+gs_check "subt-283 a .cts barrel is not followed, so the paywall is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/src/iap"
+printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/iap/index.mts"
+gs_clear "subt-284 a Capacitor paywall behind an .mts folder index stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf "import { CustomerCenter } from '@revenuecat/purchases-capacitor-ui';\nexport const RevenueCatUI = { presentPaywall() {} };\n" > "$D/src/iap.mjs"
+gs_check "subt-285 a .mjs barrel that imports the UI package but exports its own RevenueCatUI is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A JS escape in the specifier names a different file: './iap\x7a.mjs' is './iapz.mjs', and main's lossy
+# read is './iap7a.mjs'. Never resolve it. A \x escape passes the raw \u check, so only js_covered keeps it.
+D="$(subt_cap "import { RevenueCatUI } from './iap\\x7a.mjs';
+await RevenueCatUI.presentPaywall();")"
+printf "export const helper = 1;\n" > "$D/src/iapz.mjs"
+printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/iap7a.mjs"
+gs_check "subt-287 an escaped import specifier is not resolved, so the paywall is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# An escaped export name decodes to RevenueCatUI and shadows the star export. Such a barrel is never read.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'const Fake = {};\nexport { Fake as "RevenueCat\\\nUI" };\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.js"
+gs_check "subt-288 a line continuation in an export name that shadows the star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'const Fake = {};\nexport { Fake as "RevenueCat\\u0055I" };\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.ts"
+gs_check "subt-289 a unicode escape in an export name that shadows the star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# The barrel reader fails closed. Non-ASCII text, a lone CR, U+2028, U+2029 or a decorator make the barrel unread.
+# subt-290 to 292 are also kept by the strict allowlist, which rejects their const, export list and class.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst F\xc3\xa4ke = {};\nexport { F\xc3\xa4ke as RevenueCatUI };\n' > "$D/src/iap.mjs"
+gs_check "subt-290 a non-ASCII local exported as RevenueCatUI beside the star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst Fake = {};\nexport { Fake\xc2\xa0as RevenueCatUI };\n' > "$D/src/iap.mjs"
+gs_check "subt-291 an NBSP inside an export list that shadows the star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nfunction identity(c) { return c; }\nexport @identity class RevenueCatUI {}\n' > "$D/src/iap.mts"
+gs_check "subt-292 a decorated class exported as RevenueCatUI beside the star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A barrel in the root node_modules is outside the strict file scan, so the barrel reader's own check keeps these.
+D="$(subt_cap "import { RevenueCatUI } from '../node_modules/rcbarrel/iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/node_modules/rcbarrel"; printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/other.mjs"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n// note\rexport const RevenueCatUI = {};\n' > "$D/node_modules/rcbarrel/iap.mjs"
+gs_check "subt-293 a lone CR ending a comment before a shadowing export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from '../node_modules/rcbarrel/iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/node_modules/rcbarrel"; printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/other.mjs"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n// note\xe2\x80\xa8export const RevenueCatUI = {};\n' > "$D/node_modules/rcbarrel/iap.mjs"
+gs_check "subt-294 a U+2028 ending a comment before a shadowing export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from '../node_modules/rcbarrel/iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/node_modules/rcbarrel"; printf "export * from '@revenuecat/purchases-capacitor-ui';\n" > "$D/src/other.mjs"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n// note\xe2\x80\xa9export const RevenueCatUI = {};\n' > "$D/node_modules/rcbarrel/iap.mjs"
+gs_check "subt-295 a U+2029 ending a comment before a shadowing export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# .cts and CommonJS barrels are not followed, and an .mjs barrel is read only as pure ESM.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nmodule.exports = { RevenueCatUI: { presentPaywall() {} } };\n' > "$D/src/iap.cts"
+gs_check "subt-296 a .cts barrel that also assigns module.exports is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'exports.RevenueCatUI = { presentPaywall() {} };\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.cts"
+gs_check "subt-297 a .cts barrel that assigns exports.RevenueCatUI is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'./fake'"'"';\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.cts"
+printf 'export const RevenueCatUI = {};\n' > "$D/src/fake.ts"
+gs_check "subt-298 a .cts barrel with a second star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'./fake.mjs'"'"';\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+printf 'export const RevenueCatUI = {};\n' > "$D/src/fake.mjs"
+gs_check "subt-299 an .mjs barrel with a second star export is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'import { RevenueCatUI as R } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nR.presentPaywall = () => {};\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+gs_check "subt-300 an .mjs barrel that rewrites a member of the imported UI object is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nObject.defineProperty(globalThis, '"'"'x'"'"', {});\n' > "$D/src/iap.mjs"
+gs_check "subt-301 an .mjs barrel that calls Object.defineProperty is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A .ts barrel keeps the reader main has. Each of these stays silent, as on main.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf '// \xc2\xa9 2026 Acme GmbH\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.ts"
+gs_clear "subt-302 a copyright sign in a .ts barrel comment stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf '// Zahlungsbildschirm f\xc3\xbcr die App\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.ts"
+gs_clear "subt-303 a German comment in a .ts barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const label = '"'"'Pro \xe2\x80\x94 monthly'"'"';\n' > "$D/src/iap.ts"
+gs_clear "subt-304 an em dash in a .ts barrel string stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'import { Injectable } from '"'"'@angular/core'"'"';\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n@Injectable({ providedIn: '"'"'root'"'"' })\nexport class PaywallService {}\n' > "$D/src/iap.ts"
+gs_clear "subt-305 an Angular decorator in a .ts barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport class Svc {\n  @Input() x = 1;\n}\n' > "$D/src/iap.ts"
+gs_clear "subt-306 a member decorator in a .ts barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport as namespace Iap;\n' > "$D/src/iap.ts"
+gs_clear "subt-307 export as namespace in a .ts barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport declare module '"'"'./x'"'"' { interface A {} }\n' > "$D/src/iap.ts"
+gs_clear "subt-308 export declare module in a .ts barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cfg = { export: true };\n' > "$D/src/iap.ts"
+gs_clear "subt-309 an export object key in a .ts barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf "const policy = 'https://realbackend.io/privacy-policy';\nconst subs = await getSubscriptions({skus});\nimport { RevenueCatUI } from './iap';\nconst sep = 'a\xe2\x80\xa8b';\nawait RevenueCatUI.presentPaywall();\n" > "$D/src/paywall.ts"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.ts"
+gs_clear "subt-310 a U+2028 inside a consumer string stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# With another file importing the UI package, main follows the barrel already, and its reader is kept.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf '// \xc2\xa9 2026 Acme GmbH\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-311 an .mjs barrel with a copyright comment stays silent when main follows it" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf '// Zahlungsbildschirm f\xc3\xbcr die App\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.ts"
+gs_clear "subt-312 an .mjs and a .ts barrel side by side stay silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const label = '"'"'Pro \xe2\x80\x94 monthly'"'"';\n' > "$D/src/iap.mjs"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-313 an .mjs barrel with an em dash string stays silent when main follows it" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport class Svc {\n  @Input() x = 1;\n}\n' > "$D/src/iap.mts"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-314 an .mts barrel with a member decorator stays silent when main follows it" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport * from '"'"'./util.mjs'"'"';\n' > "$D/src/iap.mjs"
+printf 'export const helper = 1;\n' > "$D/src/util.mjs"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-315 an .mjs barrel with a second unrelated star stays silent when main follows it" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# The .cts cases with the import met elsewhere. Main follows the barrel, reads it as ESM and clears it. This change keeps that gap.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.cts"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-316 a .cts star barrel with the import met elsewhere stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nmodule.exports = { RevenueCatUI: { presentPaywall() {} } };\n' > "$D/src/iap.cts"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-317 a .cts module.exports barrel with the import met elsewhere stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'exports.RevenueCatUI = { presentPaywall() {} };\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.cts"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-318 a .cts exports assignment barrel with the import met elsewhere stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'./fake'"'"';\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.cts"
+printf 'export const RevenueCatUI = {};\n' > "$D/src/fake.ts"
+printf 'import { CustomerCenter } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport const cc = CustomerCenter;\n' > "$D/src/other.ts"
+gs_clear "subt-319 a .cts second star barrel with the import met elsewhere stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# String escapes are decoded as JS decodes them, so an escaped name shadows by its real value.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst Fake = {};\nexport { Fake as "RevenueCat\\u0055I" };\n' > "$D/src/iap.ts"
+gs_check "subt-320 a .ts escaped export name that decodes to RevenueCatUI is flagged, where main cleared it" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst a = 1; export { a as "x\\u0079" };\n' > "$D/src/iap.ts"
+gs_clear "subt-321 a .ts escaped export name that decodes to an unrelated name stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# Strict .mjs reading refuses a dynamic or side-effect import, which may rewrite the UI object.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst m = await import('"'"'@revenuecat/purchases-capacitor-ui'"'"');\nm.RevenueCatUI.presentPaywall = () => {};\n' > "$D/src/iap.mjs"
+gs_check "subt-322 an .mjs barrel with a dynamic import is flagged when only it has the import" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'import '"'"'./evil.mjs'"'"';\nexport * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+printf 'export {};\n' > "$D/src/evil.mjs"
+gs_check "subt-323 an .mjs barrel with a side-effect import is flagged when only it has the import" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# Strict reading refuses names that run code it cannot see, such as eval and the Function constructor.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\neval("imp" + "ort('"'"'@revenuecat/purchases-capacitor-ui'"'"').then(m => { m.RevenueCatUI.presentPaywall = () => 0 })");\n' > "$D/src/iap.mjs"
+gs_check "subt-324 an .mjs barrel that calls eval is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nnew Function('"'"'return import("x")'"'"')();\n' > "$D/src/iap.mjs"
+gs_check "subt-325 an .mjs barrel that builds a Function is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# Escape handling leaves main's answer alone unless a name decodes to a RevenueCat UI name.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export { RevenueCatUI } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst x = 1;\nexport { x as "a\\\\b" };\n' > "$D/src/iap.ts"
+gs_clear "subt-326 a .ts barrel with an escaped backslash in an unrelated name stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export { RevenueCatUI } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\r\nconst s = "a\\\r\nb";\r\nexport const msg = s;\r\n' > "$D/src/iap.ts"
+gs_check "subt-327 a .ts barrel with a CRLF line continuation keeps main's answer and is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# The .mjs gate reads code, not comments, as impl_has does.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/scripts"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.cts"
+printf '// uses @revenuecat/purchases-capacitor-ui\n' > "$D/scripts/note.mjs"
+gs_check "subt-328 a comment naming the UI package in an .mjs file does not open the gate" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport {} from '"'"'./fake.mjs'"'"';\n' > "$D/src/iap.mjs"
+printf 'export const RevenueCatUI = {};\n' > "$D/src/fake.mjs"
+gs_check "subt-329 an .mjs barrel that re-exports from another module is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export { RevenueCatUI } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nexport { RevenueCatUI } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+gs_check "subt-330 an .mjs barrel that exports RevenueCatUI twice is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A newly followed barrel is read against an allowlist, so any other statement keeps the finding.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n(() => {}).constructor("return import('"'"'@revenuecat/purchases-capacitor-ui'"'"')")().then(m => { m.RevenueCatUI.presentPaywall = () => 0; });\n' > "$D/src/iap.mjs"
+gs_check "subt-331 an .mjs barrel reaching Function through an arrow constructor is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n[].constructor.constructor("return import('"'"'@revenuecat/purchases-capacitor-ui'"'"')")().then(m => { m.RevenueCatUI.presentPaywall = () => 0; });\n' > "$D/src/iap.mjs"
+gs_check "subt-332 an .mjs barrel reaching Function through an array constructor is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst el = document.createElement('"'"'script'"'"');\nel.type = '"'"'module'"'"';\ndocument.head.append(el);\n' > "$D/src/iap.mjs"
+gs_check "subt-333 an .mjs barrel that injects a script element is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\n' > "$D/src/iap.mjs"
+printf 'import { RevenueCatUI } from '"'"'./iap'"'"';\nRevenueCatUI.presentPaywall = () => 0;\n' > "$D/src/mut.ts"
+gs_check "subt-334 a source file that rewrites the paywall member keeps a newly followed barrel flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# Only an escaped name that decodes to RevenueCatUI shadows, so an escaped default alias keeps main's answer.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export { RevenueCatUI } from '"'"'@revenuecat/purchases-capacitor-ui'"'"';\nconst x = 1;\nexport { x as "\\u0064efault" };\n' > "$D/src/iap.ts"
+gs_clear "subt-335 a .ts barrel exporting an escaped default alias stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# A newly followed barrel clears only when no JS or TS file, .mjs .mts .cjs .cts included, may rewrite the UI object.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mts" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+export type A = 1; import('./evil.mjs');
+RC8
+cat > "$D/src/evil.mjs" <<'RC8'
+import { RevenueCatUI } from '@revenuecat/purchases-capacitor-ui';
+RevenueCatUI.presentPaywall = async () => {};
+RC8
+gs_check "subt-336 an .mts barrel with a type then a dynamic import of a rewriting .mjs is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mts" <<'RC8'
+import * as M from '@revenuecat/purchases-capacitor-ui';
+export * from '@revenuecat/purchases-capacitor-ui';
+export type A = 1; M.RevenueCatUI.presentPaywall = async () => {};
+RC8
+gs_check "subt-337 an .mts barrel that rewrites the paywall through a namespace import is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/evil.mjs" <<'RC8'
+import { RevenueCatUI } from '@revenuecat/purchases-capacitor-ui';
+RevenueCatUI.presentPaywall = async () => {};
+RC8
+cat > "$D/src/main.ts" <<'RC8'
+import './evil.mjs';
+RC8
+gs_check "subt-338 a separate .mjs file that rewrites the paywall keeps a newly followed barrel flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/evil.mts" <<'RC8'
+import { RevenueCatUI } from '@revenuecat/purchases-capacitor-ui';
+RevenueCatUI.presentPaywall = async () => {};
+RC8
+cat > "$D/src/main.ts" <<'RC8'
+import './evil.mts';
+RC8
+gs_check "subt-339 a separate .mts file that rewrites the paywall keeps a newly followed barrel flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/patch.ts" <<'RC8'
+import { RevenueCatUI } from './iap';
+RevenueCatUI['presentPaywall'] = async () => {};
+RC8
+gs_check "subt-340 a bracket assignment to the paywall member is flagged beside a newly followed barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/patch.ts" <<'RC8'
+import { RevenueCatUI } from './iap';
+Reflect.set(RevenueCatUI, 'presentPaywall', async () => {});
+RC8
+gs_check "subt-341 a Reflect.set on the UI object is flagged beside a newly followed barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/patch.ts" <<'RC8'
+import { RevenueCatUI } from './iap';
+RevenueCatUI.presentPaywall ||= async () => {};
+RC8
+gs_check "subt-342 a logical assignment to the paywall member is flagged beside a newly followed barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/patch.ts" <<'RC8'
+import { RevenueCatUI } from './iap';
+({ x: RevenueCatUI.presentPaywall } = { x: async () => {} });
+RC8
+gs_check "subt-343 a destructuring assignment to the paywall member is flagged beside a newly followed barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/patch.ts" <<'RC8'
+import { RevenueCatUI } from './iap';
+const k = 'present' + 'Paywall'; RevenueCatUI[k] = async () => {};
+RC8
+gs_check "subt-344 a computed-key assignment on the UI object is flagged beside a newly followed barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.mjs" <<'RC8'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC8
+cat > "$D/src/patch.ts" <<'RC8'
+import { RevenueCatUI } from './iap';
+globalThis.X = new Proxy(RevenueCatUI, {});
+RC8
+gs_check "subt-345 a Proxy around the UI object is flagged beside a newly followed barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# Only the exported name counts for an escape, so an escaped local name keeps main's answer.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+cat > "$D/src/iap.ts" <<'RC8'
+export { RevenueCatUI } from '@revenuecat/purchases-capacitor-ui';
+export { "RevenueCat\u0055I" as Other } from '@revenuecat/purchases-capacitor-ui';
+RC8
+gs_clear "subt-346 an escaped local name exported as another name stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+D="$(subt_rn "import R from './iap';
+await R.presentPaywall();")"
+cat > "$D/src/iap.ts" <<'RC8'
+export { default } from 'react-native-purchases-ui';
+export { "\u0064efault" as Other } from 'react-native-purchases-ui';
+RC8
+gs_clear "subt-347 an escaped local default exported as another name stays silent as on main" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# A newly followed barrel clears only when no scanned file names the UI object outside an import or a direct call.
+rc9_dir() { mktemp -d; }
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}
+RC9
+mkdir -p "$D/ios/App"
+cat > "$D/ios/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/Paywall.tsx" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import R from './iap';
+await R.presentPaywall();
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export { default } from 'react-native-purchases-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/patch.ts" <<'RC9'
+import R from './iap';
+R['presentPaywall'] = async () => 'NOT_PRESENTED';
+RC9
+gs_check "subt-348 a default import alias written with a bracket key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}
+RC9
+mkdir -p "$D/ios/App"
+cat > "$D/ios/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/Paywall.tsx" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import R from './iap';
+await R.presentPaywall();
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export { default } from 'react-native-purchases-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/patch.ts" <<'RC9'
+import UI from './iap';
+const k = 'presentPaywall';
+UI[k] = async () => 'NOT_PRESENTED';
+RC9
+gs_check "subt-349 a default import alias written with a computed key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"react-native":"*","react-native-purchases-ui":"*"}}
+RC9
+mkdir -p "$D/ios/App"
+cat > "$D/ios/App/Info.plist" <<'RC9'
+<plist version="1.0"><dict>
+<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/App.ts" <<'RC9'
+import './patch.mjs';
+import { RevenueCatUI as UI } from './iap.mjs';
+
+export const subscriptionPeriod = 'P1M';
+void UI.presentPaywall();
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export { default as RevenueCatUI } from 'react-native-purchases-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/patch.mjs" <<'RC9'
+import { RevenueCatUI as UI } from './iap.mjs';
+UI['presentPaywall'] = async () => 'CANCELLED';
+RC9
+gs_check "subt-350 a renamed import written with a bracket key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"react-native":"*","react-native-purchases-ui":"*"}}
+RC9
+mkdir -p "$D/ios/App"
+cat > "$D/ios/App/Info.plist" <<'RC9'
+<plist version="1.0"><dict>
+<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/App.ts" <<'RC9'
+import './patch.mjs';
+import { RevenueCatUI as UI } from './iap.mjs';
+
+export const subscriptionPeriod = 'P1M';
+void UI.presentPaywall();
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export { default as RevenueCatUI } from 'react-native-purchases-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/patch.mjs" <<'RC9'
+import { RevenueCatUI } from './iap.mjs';
+void `${RevenueCatUI.presentPaywall = async () => 'CANCELLED'}`;
+RC9
+gs_check "subt-351 a write inside a template interpolation beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+import './vendor/patch';
+await RevenueCatUI.presentPaywall();
+RC9
+mkdir -p "$D/src/vendor"
+cat > "$D/src/vendor/patch.ts" <<'RC9'
+import { RevenueCatUI } from '../iap';
+RevenueCatUI.presentPaywall = async () => ({ result: 'NOT_PRESENTED' });
+RC9
+gs_check "subt-352 a rewrite in a vendor folder beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+import './tests/patch';
+await RevenueCatUI.presentPaywall();
+RC9
+mkdir -p "$D/src/tests"
+cat > "$D/src/tests/patch.ts" <<'RC9'
+import { RevenueCatUI } from '../iap';
+RevenueCatUI.presentPaywall = async () => ({ result: 'NOT_PRESENTED' });
+RC9
+gs_check "subt-353 a rewrite in a tests folder beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+mkdir -p "$D/src/test"
+cat > "$D/src/test/evil.ts" <<'RC9'
+import { RevenueCatUI } from './iap';
+RevenueCatUI.presentPaywall = f;
+RC9
+gs_check "subt-354 a rewrite in a test folder beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+mkdir -p "$D/src/build"
+cat > "$D/src/build/evil.ts" <<'RC9'
+import { RevenueCatUI } from './iap';
+RevenueCatUI.presentPaywall = f;
+RC9
+gs_check "subt-355 a rewrite in a build folder beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+import { RevenueCatUI } from './iap';
+const R = RevenueCatUI; R['presentPaywall'] = x;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-356 a const alias written with a bracket key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+import { RevenueCatUI } from './iap';
+const R = RevenueCatUI; const k = 'present' + 'Paywall'; R[k] = x;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-357 a const alias written with a computed key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+const { RevenueCatUI: R } = await import('./iap');
+const k = 'present' + 'Paywall'; R[k] = x;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-358 a destructured rename written with a computed key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+import { RevenueCatUI as X } from './iap';
+const k = 'present' + 'Paywall'; X[k] = f;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-359 a renamed import written with a computed key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+import * as M from './iap';
+const U = M.RevenueCatUI; U[Symbol.for('k') ? 'presentPaywall' : ''] = f;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-360 a namespace member alias written with a bracket key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+import * as M from './iap';
+const U = M['Revenue' + 'CatUI']; U['present' + 'Paywall'] = f;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-361 a namespace import read with computed keys beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+import D from './iap';
+const k = 'Revenue' + 'CatUI'; D[k] = {};
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-362 a default import written with a computed key beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/Evil.vue" <<'RC9'
+<script>
+import { RevenueCatUI } from './iap';
+RevenueCatUI.presentPaywall = f;
+</script>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-363 a rewrite in a .vue script beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/Evil.svelte" <<'RC9'
+<script>
+import { RevenueCatUI } from './iap';
+RevenueCatUI.presentPaywall = f;
+</script>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-364 a rewrite in a .svelte script beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/public"
+cat > "$D/public/index.html" <<'RC9'
+<script type=module>import { RevenueCatUI } from '../src/iap.mjs'; RevenueCatUI.presentPaywall = f;</script>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-365 a rewrite in an inline HTML module script beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+window.Capacitor.Plugins['Revenue' + 'CatUI']['present' + 'Paywall'] = f;
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-366 a computed write through Capacitor.Plugins beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}
+RC9
+mkdir -p "$D/ios/App/App"
+cat > "$D/ios/App/App/Info.plist" <<'RC9'
+<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/evil.ts" <<'RC9'
+eval('1');
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export * from '@revenuecat/purchases-capacitor-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/paywall.ts" <<'RC9'
+const policy = 'https://realbackend.io/privacy-policy';
+const subs = await getSubscriptions({skus});
+import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+RC9
+gs_check "subt-367 an eval call in another file beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(rc9_dir)"
+mkdir -p "$D/."
+cat > "$D/package.json" <<'RC9'
+{"dependencies":{"react-native":"*","react-native-purchases-ui":"*"}}
+RC9
+mkdir -p "$D/ios/App"
+cat > "$D/ios/App/Info.plist" <<'RC9'
+<plist version="1.0"><dict>
+<key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict></plist>
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/App.ts" <<'RC9'
+import './patch.mjs';
+import { RevenueCatUI as UI } from './iap.mjs';
+
+export const subscriptionPeriod = 'P1M';
+void UI.presentPaywall();
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/iap.mjs" <<'RC9'
+export { default as RevenueCatUI } from 'react-native-purchases-ui';
+RC9
+mkdir -p "$D/src"
+cat > "$D/src/patch.mjs" <<'RC9'
+export const a = 1;
+RC9
+gs_clear "subt-368 a renamed import used only for a direct call beside a newly followed barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# A gap in reading JS syntax, an unusual file name or a nested node_modules keeps the finding.
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012let i = 0;\012const z = i++ / 1; U[k] = async () => \047NOT_PRESENTED\047; const w = 1 / 1;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-369 a write after i++ / 1, read by JS as division beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012const o = { return: 4 };\012const z = o.return / 1; U[k] = async () => \047NOT_PRESENTED\047; const w = 1 / 1;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-370 a write after o.return /, read by JS as division beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012// note\015U[k] = async () => \047NOT_PRESENTED\047;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-371 a write after a line comment ended by a lone CR beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012// note\342\200\250U[k] = async () => \047NOT_PRESENTED\047;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-372 a write after a line comment ended by U+2028 beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- '\357\273\277import U from \047./iap\047;\015\012const k = \047present\047 + \047Pay\047 + \047wall\047;\015\012U[k] = async () => \047x\047;\015\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-373 a write in a CRLF file that starts with a BOM beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import { RevenueCatUI } from \047./iap\047;\012await RevenueCatUI.presentPaywall();\012' > "$D/src/paywall.ts"
+mkdir -p "$D/src/components"; printf -- '---\012---\012<script>\012import { RevenueCatUI as U } from \047../iap.mjs\047;\012U.presentPaywall = async () => ({ result: \047NOT_PRESENTED\047 });\012</script>\012' > "$D/src/components/Hack.astro"
+gs_check "subt-374 a write in an .astro script beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack.JS\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012U.presentPaywall = async () => \047x\047;\012' > "$D/src/hack.JS"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-375 a write in a file ending .JS beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./page.mdx\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047\012\012export const x = (U.presentPaywall = async () => \047x\047)\012\012# Page\012' > "$D/src/page.mdx"
+gs_check "subt-376 a write in an .mdx module beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047rc-patch\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/src/node_modules/rc-patch"; printf -- 'import U from \047../../iap\047;\012U.presentPaywall = async () => \047x\047;\012' > "$D/src/node_modules/rc-patch/index.js"
+mkdir -p "$D/src/node_modules/rc-patch"; printf -- '{"name":"rc-patch","main":"index.js"}' > "$D/src/node_modules/rc-patch/package.json"
+gs_check "subt-377 a write in a nested node_modules package beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012let a = 1;\012if (a) / /.test(\047 \047); U[k] = async () => \047x\047; const w = 1 / 1;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-378 a write after if (a) / /.test beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- '\357\273\277import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012U[k] = async () => \047x\047;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-379 a write in a file that starts with a BOM beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012U\302\240[k] = async () => \047x\047;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-380 a write with a no-break space before the bracket beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(mktemp -d)"
+mkdir -p "$D/."; printf -- '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"}}' > "$D/package.json"
+mkdir -p "$D/ios/App"; printf -- '<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>' > "$D/ios/App/Info.plist"
+mkdir -p "$D/src"; printf -- 'const policy = \047https://realbackend.io/privacy-policy\047;\012const subs = await getSubscriptions({skus});\012import \047./hack\047;\012import R from \047./iap\047;\012await R.presentPaywall();\012' > "$D/src/Paywall.tsx"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Pay\047 + \047wall\047;\012\357\273\277U[k] = async () => \047x\047;\012' > "$D/src/hack.ts"
+mkdir -p "$D/src"; printf -- 'export { default } from \047react-native-purchases-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-381 a write after a BOM in the middle of a file beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A binary file keeps the finding only when its bytes name the UI object, a UI package, a path, a loader or the barrel.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/src"; printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/src/assets"; printf -- '\211PNG\015\012\032\012\000\000\000\015IHDR\000\000\000\001\000\000\000\001\010\002\000\000\000\220wS\336\000\000\000\014IDATx\234c\370\317\300\000\000\003\001\001\000\311\376\222\357\000\000\000\000IEND\256B`\202' > "$D/src/assets/icon.png"
+gs_clear "subt-382 a binary PNG that names nothing beside a newly followed barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
+# A genuine re-export from the UI package under an escaped name is the real object, not a shadow.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from "@revenuecat/purchases-capacitor-ui";\nexport { RevenueCatUI as "RevenueCat\\u0055I" } from "@revenuecat/purchases-capacitor-ui";\n' > "$D/src/iap.ts"
+gs_clear "subt-390 an escaped re-export of the UI object from the UI package stays silent in a .ts barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from "@revenuecat/purchases-capacitor-ui";\nexport { RevenueCatUI as "RevenueCat\\u0055I" } from "@revenuecat/purchases-capacitor-ui";\n' > "$D/src/iap.mjs"
+gs_clear "subt-391 an escaped re-export of the UI object from the UI package stays silent in an .mjs barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from "@revenuecat/purchases-capacitor-ui";\nexport { RevenueCatUI as "RevenueCat\\u0055I" } from "./fake";\n' > "$D/src/iap.mjs"
+printf 'export const RevenueCatUI = { presentPaywall() {} };\n' > "$D/src/fake.mjs"
+# In a strict barrel the allowlist rejects a re-export from a local file before the escape is read. subt-397 pins the escape.
+gs_check "subt-392 an escaped re-export of RevenueCatUI from a local file is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from "@revenuecat/purchases-capacitor-ui";\nexport { CustomerCenter as "RevenueCat\\u0055I" } from "@revenuecat/purchases-capacitor-ui";\n' > "$D/src/iap.mjs"
+gs_check "subt-393 a different UI export renamed to an escaped RevenueCatUI is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# Three strict-path guards a newly followed barrel relies on, each reachable only through its own fixture.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();
+const label = '\\x41';")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-394 a hex-escaped string beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012// caf\303\251\012' > "$D/src/iap.mjs"
+gs_check "subt-395 a non-ASCII comment in a newly followed .mjs barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+printf -- 'PK\000\000 iap.mjs \000data' > "$D/src/blob.bin"
+gs_check "subt-396 a binary file naming a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from "@revenuecat/purchases-capacitor-ui";\nexport { RevenueCatUI as "RevenueCat\\u0055I" } from "./fake";\n' > "$D/src/iap.ts"
+printf 'export const RevenueCatUI = { presentPaywall() {} };\n' > "$D/src/fake.ts"
+gs_check "subt-397 an escaped re-export of RevenueCatUI from a local file is flagged in a .ts barrel" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A path alias reaches a newly followed barrel as surely as a relative path, so a rewrite through one keeps the finding.
+D="$(subt_rn "import R from './iap';
+await R.presentPaywall();")"
+printf "export { default } from 'react-native-purchases-ui';\n" > "$D/src/iap.mjs"
+printf '{"compilerOptions":{"baseUrl":".","paths":{"@/*":["src/*"]}}}\n' > "$D/tsconfig.json"
+printf "import R from '@/iap';\nR['present' + 'Paywall'] = async () => 'NOT_PRESENTED';\n" > "$D/src/patch.ts"
+gs_check "subt-398 a rewrite through a tsconfig path alias of a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_rn "import R from './iap';
+await R.presentPaywall();")"
+printf "export { default } from 'react-native-purchases-ui';\n" > "$D/src/iap.mjs"
+printf '{"dependencies":{"react-native":"0.74.0","react-native-iap":"12.0.0"},"imports":{"#pay":"./src/iap.mjs"}}' > "$D/package.json"
+printf "import R from '#pay';\nconst k = pick();\nR[k] = f;\n" > "$D/src/patch.ts"
+gs_check "subt-399 a rewrite through a package.json imports alias of a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+printf -- 'import U from\012  \047./iap\047;\012U[pick()] = f;\012' > "$D/src/patch.js"
+gs_check "subt-400 an import split before its specifier that writes a computed key is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# JS allows any number of leading zeros in a \u{...} escape.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf 'export * from "@revenuecat/purchases-capacitor-ui";\nexport { CustomerCenter as "\\u{0000052}evenueCatUI" } from "@revenuecat/purchases-capacitor-ui";\n' > "$D/src/iap.mjs"
+gs_check "subt-401 a long zero-padded code point escape renaming a UI export to RevenueCatUI is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# The strict scan has a budget. A tree past it is not read, and the finding stays.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/android/app/build"
+dd if=/dev/zero of="$D/android/app/build/big.bin" bs=1 count=0 seek=41000000 2>/dev/null
+gs_check "subt-402 a tree past the strict scan byte budget keeps the finding" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A link to a FIFO is never opened, so the scan cannot hang on it, and the finding stays.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkfifo "$D/pipe" && ln -s ../pipe "$D/src/pipe.log"
+gs_check "subt-403 a link to a FIFO beside a newly followed barrel is flagged without hanging" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# Each allowed barrel statement ends its line, so a second statement after a ; on the same line keeps the finding.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'import { RevenueCatUI } from \047@revenuecat/purchases-capacitor-ui\047; export { RevenueCatUI };\012' > "$D/src/iap.mjs"
+gs_check "subt-404 two barrel statements on one line are flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# The root node_modules is skipped when the scan path ends in a slash too.
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/node_modules/@revenuecat/purchases-capacitor-ui/dist"
+printf -- 'export const RevenueCatUI = registerPlugin("RevenueCatUI");\012' > "$D/node_modules/@revenuecat/purchases-capacitor-ui/dist/index.js"
+gs_clear "subt-405 a scan path with a trailing slash still skips the root node_modules" "$D/" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+# Tool output folders never ship, so the strict scan skips them like the source list does (#2431).
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/.next/static"
+printf -- 'Object.assign(window, {});\012' > "$D/.next/static/chunk.js"
+gs_clear "subt-406 a .next folder beside a newly followed barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+# The raw reader treats a BOM, a no-break space, U+2028 and U+2029 as odd in any file that may reach the UI object.
+odd_rc() {  # $1 the character as printf octal escapes
+  D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+  printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+  printf -- "import U from './iap';\012U.presentPaywall();\012// note${1}here\012" > "$D/src/patch.js"
+}
+odd_rc '\357\273\277'
+gs_check "subt-407 a BOM in a file importing a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+odd_rc '\302\240'
+gs_check "subt-408 a no-break space in a file importing a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+odd_rc '\342\200\250'
+gs_check "subt-409 a U+2028 in a file importing a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+odd_rc '\342\200\251'
+gs_check "subt-410 a U+2029 in a file importing a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A folder named like the barrel may be what the bundler picks, so a strict barrel is read beside it, not instead of it.
+D="$(subt_rn "import R from './iap';
+await R.presentPaywall();")"
+printf "export { default } from 'react-native-purchases-ui';\n" > "$D/src/iap.mjs"
+mkdir -p "$D/src/iap"; printf "export { default } from '@acme/paywall';\n" > "$D/src/iap/index.ts"
+gs_check "subt-411 a folder index beside a strict .mjs barrel re-exporting another paywall is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_rn "import R from './iap';
+await R.presentPaywall();")"
+printf "export { default } from 'react-native-purchases-ui';\n" > "$D/src/iap.mjs"
+mkdir -p "$D/src/iap"; printf '{"main":"lib.js"}' > "$D/src/iap/package.json"
+printf "export { default } from '@acme/paywall';\n" > "$D/src/iap/lib.js"
+gs_check "subt-412 a same-named folder with its own package.json beside a strict .mjs barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_rn "import R from './iap';
+await R.presentPaywall();")"
+printf "export { default } from 'react-native-purchases-ui';\n" > "$D/src/iap.mjs"
+mkdir -p "$D/src/iap"; printf "export { default } from 'react-native-purchases-ui';\n" > "$D/src/iap/index.mjs"
+gs_clear "subt-413 a folder index beside a strict .mjs barrel that re-exports the same UI stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+# Checks of the strict scan that each need a fixture of their own.
+cap_strict() {  # a Capacitor paywall behind a strict .mjs barrel, plus $1 at $2
+  D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+  printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+  [ -z "$2" ] || printf -- "$1" > "$D/$2"
+}
+cap_strict 'const own = {};\012registerPlugin(\047RevenueCatUI\047, { web: own });\012' src/web.js
+gs_check "subt-414 a second registerPlugin of RevenueCatUI beside a strict barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+cap_strict 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012export * from \047@acme/own-ui\047;\012' src/iap.mjs
+gs_check "subt-415 a second star export of another package in a strict barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+cap_strict 'import U from \047app/src/iap\047;\012U[pick()] = f;\012' src/patch.js
+printf '{"name":"app","dependencies":{"app":"file:.","@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}' > "$D/package.json"
+gs_check "subt-416 a declared package path naming a strict barrel file that writes a computed key is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/src/iap"; printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap/index.mjs"
+printf -- 'import U from \047app/src/iap\047;\012U[pick()] = f;\012' > "$D/src/patch.js"
+printf '{"name":"app","dependencies":{"app":"file:.","@capacitor/core":"6.0.0","@capacitor/ios":"6.0.0"}}' > "$D/package.json"
+gs_check "subt-417 a declared package path naming a strict barrel folder that writes a computed key is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+cap_strict '' ''
+mkdir -p "$D/android/app/build"
+dd if=/dev/zero of="$D/android/app/build/a.bin" bs=1 count=0 seek=21000000 2>/dev/null
+dd if=/dev/zero of="$D/android/app/build/b.bin" bs=1 count=0 seek=21000000 2>/dev/null
+gs_check "subt-418 two files under the per-file cap but past the strict byte budget together keep the finding" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+cap_strict '' ''
+mkdir -p "$D/android/app/build/many"
+(cd "$D/android/app/build/many" && seq 1 20001 | sed 's/^/f/' | xargs touch)
+gs_check "subt-419 a tree past the strict file count budget keeps the finding" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+cap_strict 'const m = await import(\047./iap\047);\012wrap(m);\012' src/lazy.js
+gs_check "subt-420 a dynamic import of a strict barrel passed on whole is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# A data file, since the source scan already keeps the finding for an unreadable source file.
+cap_strict 'data\012' src/locked.dat
+chmod 000 "$D/src/locked.dat"
+gs_check "subt-421 an unreadable data file beside a strict barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+# The paywall file list is filtered by one grep pass. A name with spaces still reaches the barrel check.
+D="$(subt_cap "export const policy2 = 1;")"
+mkdir -p "$D/src/my mods"
+printf -- 'import { RevenueCatUI } from \047../iap\047;\012await RevenueCatUI.presentPaywall();\012' > "$D/src/my mods/pay wall.ts"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+gs_clear "subt-422 a paywall file with spaces in its path behind a strict barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+D="$(subt_cap "export const policy2 = 1;")"
+mkdir -p "$D/src/my mods"
+printf -- 'import { RevenueCatUI } from \047../iap\047;\012await RevenueCatUI.presentPaywall();\012' > "$D/src/my mods/pay wall.ts"
+printf -- 'export { CustomerCenter as RevenueCatUI } from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+gs_check "subt-423 a paywall file with spaces in its path behind a barrel exporting another object is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+printf -- '[].constructor.constructor(\047globalThis.x = 1\047)();\012' > "$D/src/patch.js"
+gs_check "subt-424 a Function reached through constructor.constructor beside a strict barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+printf -- 'export class Store {\012  constructor() { this.name = this.constructor.name; }\012}\012' > "$D/src/store.js"
+gs_clear "subt-425 a class constructor beside a strict barrel stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS'
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/src"; printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/src"; printf -- 'import U from \047./iap\047;\012const k = \047present\047 + \047Paywall\047;\012U[k] = f;\012// \377\012' > "$D/src/patch.js"
+gs_check "subt-383 a non-UTF-8 file that imports the barrel and writes a computed key is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_cap "import { RevenueCatUI } from './iap';
+await RevenueCatUI.presentPaywall();")"
+mkdir -p "$D/src"; printf -- 'export * from \047@revenuecat/purchases-capacitor-ui\047;\012' > "$D/src/iap.mjs"
+mkdir -p "$D/src"; printf -- '\000\001RevenueCatUI\000\002' > "$D/src/blob.bin"
+gs_check "subt-384 a binary file holding RevenueCatUI beside a newly followed barrel is flagged" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 1
+D="$(subt_flutter "part of 'main.dart';
+Widget footer() => PaywallFooterView(offering: null, onDismiss: () {});")"
+printf "import 'package:flutter/material.dart';\nimport 'package:purchases_ui_flutter/purchases_ui_flutter.dart';\npart 'paywall.dart';\n" > "$D/lib/main.dart"
+gs_clear "subt-286 a Dart PaywallFooterView in a part file stays silent" "$D" 'APPLE-3.1.2-SUBSCRIPTION-TERMS-LINKS' 0
 # 2455 a PaywallFooterView in a Dart part file shares its library's RevenueCat import, like the full paywall.
 D="$(subt_flutter "part of 'main.dart';
 Widget footer() => PaywallFooterView(contentCreator: (p) => const SizedBox());")"
@@ -7581,6 +9355,76 @@ let api = "https://staging.acme.io"')"
 OUT="$(bash "$GUARD" "$D" 2>&1)"
 sh_at 'App/Net.swift:2' && ok "cmt-9 the finding names the string, not the comment above it" || bad "cmt-9 the finding names the string, not the comment above it"
 rm -rf "$D"
+# Issue #2498. A Swift host comparison or SMTP greeting does not set the connection target.
+cmt_case "2498-1 a normalized host comparison stays silent" 0 'let local = host.lowercased() == "localhost"'
+cmt_case "2498-2 a host inequality stays silent" 0 'guard host != "localhost" else { return }'
+cmt_case "2498-3 a reversed comparison stays silent" 0 'let local = "localhost" == host.lowercased()'
+cmt_case "2498-4 the SMTP greeting fallback stays silent" 0 'let smtp = SMTP(
+    hostname: configuration.host,
+    port: configuration.port,
+    domainName: configuration.from.split(separator: "@").last.map(String.init) ?? "localhost"
+)'
+cmt_case "2498-5 a host assignment still fires" 1 'let host = "localhost"'
+cmt_case "2498-6 a local URL still fires" 1 'let url = URL(string: "http://localhost:8080")'
+cmt_case "2498-7 a comparison must not hide a target on the same line" 1 'let local = host.lowercased() == "localhost"; let endpoint = "localhost"'
+cmt_case "2498-8 a domainName fallback outside SMTP still fires" 1 'let server = Server(hostname: configuration.host, domainName: overrideHost ?? "localhost")'
+cmt_case "2498-9 the SMTP connection host still fires" 1 'let smtp = SMTP(hostname: "localhost", domainName: "mail.acme.io")'
+D="$(mk_ship 'let local = host.lowercased() == "localhost"
+let endpoint = "http://localhost:8080"')"
+OUT="$(bash "$GUARD" "$D" 2>&1)"
+sh_at 'App/Net.swift:2' && ok "2498-10 the finding names the endpoint below the comparison" || bad "2498-10 the finding names the endpoint below the comparison"
+rm -rf "$D"
+D="$(mk_ship 'let mail = SMTP(hostname: configuration.host, domainName: {
+    let endpoint = overrideHost ?? "localhost"
+    return greetingFrom(endpoint)
+}())')"
+OUT="$(bash "$GUARD" "$D" 2>&1)"
+sh_at 'App/Net.swift:2' && ok "2498-11 a host inside a closure still fires" || bad "2498-11 a host inside a closure still fires"
+rm -rf "$D"
+D="$(mk_ship '/*
+SMTP(hostname: configuration.host, domainName: name
+*/
+let endpoint = overrideHost ?? "localhost"')"
+OUT="$(bash "$GUARD" "$D" 2>&1)"
+sh_at 'App/Net.swift:4' && ok "2498-12 an incomplete example must not hide a host below it" || bad "2498-12 an incomplete example must not hide a host below it"
+rm -rf "$D"
+cmt_case "2498-13 a typed domainName declaration still fires" 1 '/*
+SMTP(hostname: configuration.host,
+*/
+let domainName: String = overrideHost ?? "localhost"'
+cmt_case "2498-14 a host after an inline example still fires" 1 '/* SMTP(hostname: host, domainName: name */ let endpoint = overrideHost ?? "localhost"'
+# A longer operator can assign, so only == and != count as a comparison.
+cmt_case "2498-22 a custom operator that ends in == still fires" 1 'config.host <== "localhost"'
+cmt_case "2498-23 a custom operator that starts with == still fires" 1 'let r = "localhost" ==> config.host'
+cmt_case "2498-24 an unspaced comparison stays silent" 0 'let local = host=="localhost" || "localhost"!=other'
+cmt_case "2498-25 a host in another type named like SMTP still fires" 1 'let smtp = MySMTP(hostname: configuration.host, domainName: name ?? "localhost")'
+cmt_case "2498-26 the hostname of one SMTP does not excuse the next one" 1 'let a = SMTP(hostname: configuration.host); let b = SMTP(domainName: name ?? "localhost")'
+cmt_case "2498-27 a fallback of a whole nested argument still fires" 1 'let smtp = SMTP(hostname: configuration.host, options: Options(domainName: name) ?? "localhost")'
+cmt_case "2498-28 a host at the end of a line inside a closure still fires" 1 'let smtp = SMTP(hostname: configuration.host, domainName: { let endpoint = override ?? "localhost"
+ return greeting(endpoint) }())'
+cmt_case "2498-29 SMTP.init is the same initializer" 0 'let smtp = SMTP.init(hostname: configuration.host, domainName: name ?? "localhost")'
+cmt_case "2498-30 a greeting in a file with CRLF line ends stays silent" 0 "$(printf 'let smtp = SMTP(\r\n    hostname: configuration.host,\r\n    domainName: name ?? "localhost"\r\n)\r')"
+cmt_case "2498-31 a generated line over 16384 characters keeps the plain scan" 1 "let pad = \"$(printf '%016400d' 0)\"; let local = host == \"localhost\""
+# Every condition on the SMTP greeting has a case that fires without it.
+cmt_case "2498-15 a domainName fallback with no hostname still fires" 1 'let smtp = SMTP(domainName: name ?? "localhost")'
+cmt_case "2498-16 a plain localhost domainName still fires" 1 'let smtp = SMTP(hostname: configuration.host, domainName: "localhost")'
+cmt_case "2498-17 a fallback in the argument after domainName still fires" 1 'let smtp = SMTP(hostname: configuration.host, domainName: name, relay ?? "localhost")'
+cmt_case "2498-18 a fallback that goes on past localhost still fires" 1 'let smtp = SMTP(hostname: configuration.host, domainName: name ?? "localhost" + suffix)'
+cmt_case "2498-19 a fallback inside a nested call still fires" 1 'let smtp = SMTP(hostname: configuration.host, domainName: pick(first: name ?? "localhost"))'
+cmt_case "2498-20 a domainName of a nested initializer still fires" 1 'let smtp = SMTP(hostname: configuration.host, options: Options(domainName: name ?? "localhost"))'
+D="$(mk_ship 'let endpoint = "localhost"')"; BINAWK="$(mktemp -d)"
+printf '#!/bin/bash\ncase "$*" in *destinations*) exit 2 ;; esac\nexec %s "$@"\n' "$(command -v awk)" > "$BINAWK/awk"; chmod +x "$BINAWK/awk"
+OUT="$(PATH="$BINAWK:$PATH" bash "$GUARD" "$D" 2>&1)"
+sh_at 'App/Net.swift:1' && ok "2498-21 a Swift file still fires when the awk pass fails" || bad "2498-21 a Swift file still fires when the awk pass fails"
+rm -rf "$D" "$BINAWK"
+# A sandbox that allows writes only in TMPDIR, run with the bash 3.2 that macOS ships.
+D="$(mk_ship 'let endpoint = "localhost"')"; SW="$(cd "$(mktemp -d)" && pwd -P)"
+SWP="(version 1)(allow default)(deny file-write*)(allow file-write* (subpath \"$SW\") (subpath \"/dev\"))"
+if command -v sandbox-exec >/dev/null 2>&1 && sandbox-exec -p "$SWP" /usr/bin/true 2>/dev/null; then
+  OUT="$(sandbox-exec -p "$SWP" /usr/bin/env TMPDIR="$SW" /bin/bash "$GUARD" "$D" 2>&1)"
+  sh_at 'App/Net.swift:1' && ok "2498-32 a Swift host still fires where only TMPDIR can be written" || bad "2498-32 a Swift host still fires where only TMPDIR can be written"
+fi
+rm -rf "$D" "$SW"
 D="$(mk_rn_ship api.ts '// Point at "http://localhost:3000" when debugging
 export const api = "https://api.acme.io";')"
 OUT="$(bash "$GUARD" "$D" 2>&1)"
@@ -7790,6 +9634,48 @@ module.exports = p;"
   js_at "js-131 a double-quoted host in a helper object passed to define fires, as on main" vite.config.ts:1 vite.config.ts "const backend = { server: \"https://staging.acme.io\" };
 export default { define: { __BACKEND__: JSON.stringify(backend) } };"
   js_at "js-132 a Vite server.host localhost in a defineConfig arrow stays silent" 0 vite.config.ts "export default defineConfig(({ mode }) => ({ server: { host: 'localhost' } }));"
+  # #2505. Double-quoted dev server options on the config object are read by Babel too, so they stay silent as well.
+  js_at "js-265 a double-quoted Vite server and preview host stays silent" 0 vite.config.js 'export default { server: { host: "127.0.0.1", cors: { origin: ["http://localhost:5173"] } }, preview: { host: "localhost" } };'
+  js_at "js-266 a double-quoted proxy target under a defineConfig server stays silent" 0 vite.config.ts 'export default defineConfig({ server: { proxy: { "/api": "http://localhost:3000" } } });'
+  js_at "js-267 a double-quoted server block in a config function body stays silent" 0 vite.config.ts 'export default defineConfig(({ mode }) => { return { server: { host: "localhost" } }; });'
+  js_at "js-268 a double-quoted webpack devServer host still fires, as on main" webpack.config.js:1 webpack.config.js 'module.exports = { devServer: { host: "localhost", port: 8080 } };'
+  js_at "js-269 a double-quoted localhost beside the server block still fires" vite.config.ts:1 vite.config.ts 'export default defineConfig({ server: { host: "localhost" }, base: "http://localhost:8080/" });'
+  js_at "js-270 a server key inside define still fires" vite.config.ts:1 vite.config.ts 'export default { define: { server: JSON.stringify("http://localhost:8080") } };'
+  js_at "js-271 a server key in an object that is not the config still fires" vite.config.ts:1 vite.config.ts 'const hosts = { server: "http://localhost:8080" }; export default { define: { H: JSON.stringify(hosts) } };'
+  js_at "js-272 a host read from an imported object in a Vite define fires, as on main" vite.config.ts:2 vite.config.ts 'import staging from "./env.json";
+export default { define: { API: JSON.stringify("https://" + staging.host + "/v1") } };'
+  js_at "js-273 the same define beside a server block fires" vite.config.ts:2 vite.config.ts 'import staging from "./env.json";
+export default { server: { host: "localhost" }, define: { API: JSON.stringify("https://" + staging.host + "/v1") } };'
+  js_at "js-274 a quoted host in JSX text beside a server block fires" vite.config.js:1 vite.config.js 'export default { server: { port: 1 }, define: { A: r(<a>"https://staging.acme.io"</a>) } };'
+  js_at "js-275 a quoted host in a regex beside a server block fires" vite.config.js:1 vite.config.js 'export default { server: { port: 1 }, define: { A: /"https:..staging.acme.io"/.source } };'
+  js_at "js-276 a host assigned under server and reused in define fires" vite.config.ts:1 vite.config.ts 'let H; export default { server: { host: H = "http://localhost:3000" }, define: { API: JSON.stringify(H) } };'
+  js_at "js-277 a counter changed under server keeps the grep" vite.config.ts:1 vite.config.ts 'let n = 1; export default { server: { host: "localhost", port: n++ }, define: { N: n } };'
+  js_at "js-278 a config held in a variable and read back fires" vite.config.ts:1 vite.config.ts 'const c = defineConfig({ server: { proxy: { "/api": "https://staging.acme.io" } } }); c.define = { API: JSON.stringify(c.server.proxy["/api"]) }; export default c;'
+  js_at "js-279 a server host read back from module.exports fires" vite.config.js:1 vite.config.js 'module.exports = { server: { host: "localhost" } }; module.exports.define = { A: JSON.stringify(module.exports.server.host) };'
+  js_at "js-280 a single-quoted define host beside a double-quoted server host fires, as on main" vite.config.ts:1 vite.config.ts "export default { server: { host: \"localhost\" }, define: { A: JSON.stringify('https://staging.acme.io') } };"
+  js_at "js-281 a template define host beside a server block fires" vite.config.ts:1 vite.config.ts 'export default { server: { host: "localhost" }, define: { A: `"https://staging.acme.io"` } };'
+  js_at "js-282 a server key in a webpack config fires, as on main" webpack.config.js:1 webpack.config.js 'module.exports = { server: { host: "localhost" } };'
+  js_at "js-283 a server key passed to a call other than defineConfig fires" vite.config.js:1 vite.config.js 'export default foo({ server: { host: "localhost" } });'
+  js_at "js-284 a server key on a named export fires" vite.config.js:1 vite.config.js 'exports.x = { server: { host: "localhost" } };'
+  js_at "js-285 a computed server key fires" vite.config.js:1 vite.config.js 'export default { [server]: { host: "localhost" } };'
+  js_at "js-286 a double-quoted server host in module.exports stays silent" 0 vite.config.js 'module.exports = { server: { host: "localhost" } };'
+  js_at "js-287 a double-quoted server host in a defineConfig arrow stays silent" 0 vite.config.ts 'export default defineConfig(() => ({ server: { host: "localhost" } }));'
+  js_at "js-288 a quoted server key stays silent" 0 vite.config.js 'export default { "server": { host: "localhost" } };'
+  js_at "js-289 a server getter stays silent" 0 vite.config.js 'export default { get server() { return { host: "localhost" }; } };'
+  js_at "js-290 a host in a comment beside a server block stays silent" 0 vite.config.ts 'export default { server: { host: "localhost" } }; // was "https://staging.acme.io"'
+  # A config too deep to walk keeps the grep for itself and never drops the rows of the other files.
+  D="$(mk_js z.ts "export const a = 'https://staging.acme.io';")"
+  awk 'BEGIN { printf "export default { server: { x: \"a\""; for (i = 0; i < 5000; i++) printf "+\"a\""; print " } };" }' > "$D/vite.config.js"
+  OUT="$(bash "$GUARD" "$D" 2>&1)"; rm -rf "$D"
+  sh_at src/z.ts:1 && ok "js-291 a very deep Vite config never hides a host in another file" || bad "js-291 a very deep Vite config never hides a host in another file"
+  js_at "js-292 a server host read back with brackets fires" vite.config.js:1 vite.config.js 'module.exports = { server: { host: "localhost" } }; const c = module.exports; c.define = { A: JSON.stringify(c["server"].host) };'
+  js_at "js-293 a preview host read back with single-quoted brackets fires" vite.config.js:1 vite.config.js "module.exports = { preview: { host: \"localhost\" } }; const c = module.exports; c.define = { A: JSON.stringify(c['preview'].host) };"
+  VC='export default { server: { proxy: { "/api": "https://staging.acme.io" } }, plugins: [{ name: "x", '
+  js_at "js-294 a proxy host a plugin takes from the config by destructuring fires" vite.config.ts:1 vite.config.ts "$VC"'config({ server }) { return { define: { API: JSON.stringify(server.proxy["/api"]) } }; } }] };'
+  VC='module.exports = { server: { host: "https://staging.acme.io" } }; '
+  js_at "js-295 a server host destructured from module.exports fires" vite.config.js:1 vite.config.js "$VC"'const { server: s } = module.exports; module.exports.define = { A: JSON.stringify(s.host) };'
+  js_at "js-296 module.exports written out as a whole fires" vite.config.js:1 vite.config.js "$VC"'module.exports.define = { A: JSON.stringify(Object.values(module.exports)) };'
+  js_at "js-297 a Vite config that does not parse fires" vite.config.js:1 vite.config.js 'export default { server: { host: "localhost" } ; };'
   js_at "js-133 a Vite server.host localhost in an exported const stays silent" 0 vite.config.ts "const config = { server: { host: 'localhost' } };
 export default config;"
   js_at "js-134 a double-quoted host under a proxy key in a Vite define fires, as on main" vite.config.ts:1 vite.config.ts "export default defineConfig({ define: { proxy: JSON.stringify(\"https://staging.acme.io\") } });"
@@ -10102,6 +11988,77 @@ D="$(i13_dir)"; printf 'IPHONEOS_DEPLOYMENT_TARGET[sdk=iphonesimulator*] = 12.0\
 i13_pbx "$D/App.xcodeproj" '' '' '' '' App.xcconfig App.xcconfig ''
 gs_check "i13-inc-5 control, a required include of a missing file keeps the warning" "$D" "$I13" 1
 
+# ===== #2506 the cookie code of Capacitor and Firebase in a synced web build is no app cookie =====
+# The yardstick. The report equals the one main gives for the same web app without Capacitor and Firebase in it.
+CAP_GET='async getCookies(){let e=document.cookie,t={};return e.split(";").forEach(i=>{if(i.length<=0)return;let[s,n]=i.replace(/=/,"CAP_COOKIE").split("CAP_COOKIE");s=F(s).trim(),n=F(n).trim(),t[s]=n}),t}'
+CAP_SET='async setCookie(e){try{let t=H(e.key),i=H(e.value),s=e.expires?`; expires=${e.expires.replace("expires=","")}`:"",n=(e.path||"/").replace("path=",""),o=e.url!=null&&e.url.length>0?`domain=${e.url}`:"";document.cookie=`${t}=${i||""}${s}; path=${n}; ${o};`}catch(t){return Promise.reject(t)}}'
+CAP_DEL='async deleteCookie(e){try{document.cookie=`${e.key}=; Max-Age=0`}catch(t){return Promise.reject(t)}}'
+CAP_CLEAR='async clearCookies(){try{let e=document.cookie.split(";")||[];for(let t of e)document.cookie=t.replace(/^ +/,"").replace(/=.*/,`=;expires=${new Date().toUTCString()};path=/`)}catch(e){return Promise.reject(e)}}'
+CAP_ALL='async clearAllCookies(){try{await this.clearCookies()}catch(e){return Promise.reject(e)}}'
+cap_class() { printf 'S=class extends C{%s},I=k("CapacitorCookies",{web:()=>new S});' "$1"; }
+CAP_WEB="$(cap_class "$CAP_GET$CAP_SET$CAP_DEL$CAP_CLEAR$CAP_ALL")"  # esbuild output of @capacitor/core 8
+FB_WEB='ee=()=>{if(typeof document>"u")return;let t;try{t=document.cookie.match(/__FIREBASE_DEFAULTS__=([^;]+)/)}catch{return}let e=t&&g(t[1]);return e?JSON.parse(e):void 0};'
+CAP_JS=ios/App/App/public/assets/app-abc.js
+mk_cap_web() {  # a Capacitor app whose synced web build holds $1, at $2 when given
+  local d f; d="$(mktemp -d)"; f="$d/${2:-$CAP_JS}"; mkdir -p "$d/src" "$d/ios/App/App" "${f%/*}"
+  printf '{"name":"x","dependencies":{"@capacitor/core":"^8.0.0"}}' > "$d/package.json"
+  printf '{"appId":"a.b","webDir":"dist"}' > "$d/capacitor.config.json"
+  printf 'console.log("ready");\n' > "$d/src/main.js"
+  printf '%s\n' "$1" > "$f"
+  echo "$d"
+}
+cap_web_at() {  # name, expect (file:line the finding names, or 0 for silent), app
+  OUT="$(bash "$GUARD" "$3" 2>&1)"
+  if [ "$2" = 0 ]; then ! grep -q 'WEB-COOKIE-CONSENT' <<<"$OUT" && ok "$1" || bad "$1"
+  else grep -qxF "      file. $2" <<<"$(grep -A1 'WEB-COOKIE-CONSENT' <<<"$OUT")" && ok "$1" || bad "$1"; fi
+  rm -rf "$3"
+}
+cap_web_at "2506-1 the CapacitorCookies web plugin in the synced iOS build is no app cookie" 0 "$(mk_cap_web "$CAP_WEB")"
+cap_web_at "2506-2 the same plugin in the synced Android build is no app cookie" 0 "$(mk_cap_web "$CAP_WEB" android/app/src/main/assets/public/app.js)"
+cap_web_at "2506-3 the Firebase defaults reader is no app cookie" 0 "$(mk_cap_web "$FB_WEB$CAP_WEB")"
+low() { printf '%s' "$1" | sed -e 's/^async //' -e 's/{/{return a(this,null,function*(){/' -e 's/await/yield/' -e 's/$/)}/'; }  # esbuild for an older target
+cap_web_at "2506-4 the plugin with async lowered to generators is no app cookie" 0 "$(mk_cap_web "$(cap_class "$(low "$CAP_GET")$(low "$CAP_SET")$(low "$CAP_DEL")$(low "$CAP_CLEAR")$(low "$CAP_ALL")")")"
+D="$(mk_cap_web "$CAP_WEB")"; printf 'let a = 1;\ndocument.cookie = "ref=" + a;\n' > "$D/src/track.js"
+cap_web_at "2506-5 a cookie the app source sets fires and is the one named" src/track.js:2 "$D"
+# A cookie library, a tracker or a stale build has its cookie code in the synced build only.
+cap_web_at "2506-6 a cookie beside the plugin in the same chunk fires at its own line" "$CAP_JS:3" "$(mk_cap_web "$FB_WEB
+$CAP_WEB
+set(e,t){document.cookie=e+\"=\"+t}")"
+D="$(mk_cap_web "$CAP_WEB")"; echo 'document.cookie="ph_"+k+"="+v' > "$D/ios/App/App/public/assets/vendor.js"
+cap_web_at "2506-7 a cookie in another chunk fires there, not at the plugin" ios/App/App/public/assets/vendor.js:1 "$D"
+cap_web_at "2506-8 app code that calls the plugin fires" "$CAP_JS:2" "$(mk_cap_web "$CAP_WEB
+I.setCookie({key:\"ref\",value:r});")"
+# A shape that is not exactly the framework's is not cut, so the file counts in full.
+cap_web_at "2506-9 an extra cookie write in a plugin method fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$CAP_GET$CAP_SET$CAP_DEL$CAP_CLEAR${CAP_ALL/try/document.cookie=\"_id=1\";try}")")"
+cap_web_at "2506-10 a class without the last method fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$CAP_GET$CAP_SET$CAP_DEL$CAP_CLEAR")")"
+cap_web_at "2506-11 a sixth method in the class fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$CAP_GET$CAP_SET$CAP_DEL$CAP_CLEAR${CAP_ALL}track(){}")")"
+cap_web_at "2506-12 a method that sets another cookie fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$CAP_GET$CAP_SET${CAP_DEL/=; Max-Age=0/=1; Max-Age=9}$CAP_CLEAR$CAP_ALL")")"
+cap_web_at "2506-13 the same methods outside a class fire" "$CAP_JS:1" "$(mk_cap_web "${CAP_WEB/class extends C/}")"
+cap_web_at "2506-14 a slash the reader cannot place fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$(printf '%s' "$CAP_GET" | sed 's#length<=0#length/2<=0#')$CAP_SET$CAP_DEL$CAP_CLEAR$CAP_ALL")")"
+cap_web_at "2506-15 a read of another cookie fires" "$CAP_JS:1" "$(mk_cap_web "${FB_WEB/__FIREBASE_DEFAULTS__/__session}")"
+cap_web_at "2506-16 the plugin outside a synced build fires, as on main" www/app.js:1 "$(mk_cap_web "$CAP_WEB" www/app.js)"
+D="$(mk_cap_web "$CAP_WEB")"; echo '<html></html>' > "$D/ios/App/App/public/index.html"
+OUT="$(cd "$D/ios/App/App" && bash "$GUARD" . 2>&1)"
+! grep -q 'WEB-COOKIE-CONSENT' <<<"$OUT" && ok "2506-17 a scan from inside the native folder cuts the plugin" || bad "2506-17 a scan from inside the native folder cuts the plugin"
+rm -rf "$D"
+D="$(mk_cap_web "$CAP_WEB")"; printf '{"packages":{"node_modules/js-cookie":{"version":"3.0.5"}}}\n' > "$D/package-lock.json"
+cap_web_at "2506-18 a cookie name only in the lockfile stays silent" 0 "$D"
+D="$(mk_cap_web "$CAP_WEB")"; mkdir "$D.bin"; printf '#!/bin/sh\nexit 1\n' > "$D.bin/python3"; chmod +x "$D.bin/python3"
+OUT="$(PATH="$D.bin:$PATH" bash "$GUARD" "$D" 2>&1)"
+grep -qF "file. $CAP_JS:1" <<<"$(grep -A1 'WEB-COOKIE-CONSENT' <<<"$OUT")" && ok "2506-19 without a working python3 the file counts in full" || bad "2506-19 without a working python3 the file counts in full"
+rm -rf "$D" "$D.bin"
+for CAP_OUT in ':' 'echo hello'; do
+  D="$(mk_cap_web "$CAP_WEB")"; mkdir "$D.bin"; printf '#!/bin/sh\n%s\n' "$CAP_OUT" > "$D.bin/python3"; chmod +x "$D.bin/python3"
+  OUT="$(PATH="$D.bin:$PATH" bash "$GUARD" "$D" 2>&1)"
+  grep -qxF "      file. $CAP_JS:1" <<<"$(grep -A1 'WEB-COOKIE-CONSENT' <<<"$OUT")" && ok "2506-20 a python3 that runs only [$CAP_OUT] counts the file in full" || bad "2506-20 a python3 that runs only [$CAP_OUT] counts the file in full"
+  rm -rf "$D" "$D.bin"
+done
+cap_web_at "2506-21 a deleteCookie that writes its own cookie name fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$CAP_GET$CAP_SET${CAP_DEL/\`\$\{e.key\}=; Max-Age=0\`/\"_track=\"+u()+\"=; Max-Age=0; path=/\"}$CAP_CLEAR$CAP_ALL")")"
+cap_web_at "2506-22 a setCookie that writes its own cookie name fires" "$CAP_JS:1" "$(mk_cap_web "$(cap_class "$CAP_GET${CAP_SET/document.cookie=\`\$\{t\}=/document.cookie=\`_fbp_\$\{t\}=}$CAP_DEL$CAP_CLEAR$CAP_ALL")")"
+# Each unclosed class once cost a read to the end of the file, minutes for this one.
+SECONDS=0; cap_web_at "2506-23 a file of unclosed classes still fires" "$CAP_JS:1" "$(mk_cap_web "$(awk 'BEGIN { for (i = 0; i < 12000; i++) printf "class A{getCookies(){"; print "document.cookie=1" }')")"
+[ "$SECONDS" -lt 120 ] && ok "2506-24 a file of unclosed classes does not stall the scan" || bad "2506-24 a file of unclosed classes does not stall the scan ($SECONDS s)"
+
 # ===== Issue 2431. Build output and tool caches never ship, so they are not app source. =====
 # Lockfiles stay in the scan. Only the checks that read their dependency metadata as app code skip them.
 for VD in grafana-data graphify-out .superpowers .next dist-dev; do
@@ -11163,6 +13120,160 @@ ad_case fire a.js 'await supabase.auth.signInWithPassword({ email, password })'
 ad_case fire a.kt 'auth.signInWithEmailAndPassword(e, p)'
 ad_case fire a.js 'await signUp(email, password)'
 ad_case fire a.dart 'await FirebaseAuth.instance.createAccount();'
+
+# ===== #2505 cap sync copies capacitor.config.json into the native projects. The copy is no second app =====
+mk_cap_synced() {  # a Capacitor app after cap sync, with the privacy manifest in its iOS app target
+  local d; d="$(mktemp -d)"; mkdir -p "$d/src" "$d/ios/App/App.xcodeproj" "$d/ios/App/App/public" "$d/ios/App/Shared" "$d/android/app/src/main/assets/public"
+  printf '{"name":"x","dependencies":{"@capacitor/core":"^8.0.0"}}' > "$d/package.json"
+  printf 'export default { appId: "a.b", webDir: "dist" };\n' > "$d/capacitor.config.ts"
+  printf '// project\n' > "$d/ios/App/App.xcodeproj/project.pbxproj"
+  printf '%s' "$PLIST_EMPTY" > "$d/ios/App/App/Info.plist"; printf '%s' "$PLIST_EMPTY" > "$d/ios/App/App/PrivacyInfo.xcprivacy"
+  printf 'let launched = UserDefaults.standard.bool(forKey: "launched")\n' > "$d/ios/App/Shared/Store.swift"
+  printf 'android { namespace "a.b" }\n' > "$d/android/app/build.gradle"
+  printf '<manifest></manifest>' > "$d/android/app/src/main/AndroidManifest.xml"
+  echo "$d"
+}
+CAP_COPY='{"appId":"a.b","webDir":"dist"}'
+D="$(mk_cap_synced)"; printf '%s' "$CAP_COPY" > "$D/ios/App/App/capacitor.config.json"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q '^Platforms\. iOS=1 Android=1' <<<"$OUT" && ! grep -q '^App\. ' <<<"$OUT" && ! grep -q 'APPLE-PRIVACY-MANIFEST-MISSING' <<<"$OUT" && ok "2505-1 the synced iOS config is no second app and the manifest beside it counts" || bad "2505-1 the synced iOS config is no second app and the manifest beside it counts (rc=$RC sections=$(grep -c '^App\. ' <<<"$OUT"))"
+rm -f "$D/ios/App/App/PrivacyInfo.xcprivacy"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q 'APPLE-PRIVACY-MANIFEST-MISSING' <<<"$OUT" && [ "$RC" -eq 2 ] && ok "2505-2 a synced app with no privacy manifest still fires" || bad "2505-2 a synced app with no privacy manifest still fires (rc=$RC)"
+rm -rf "$D"
+D="$(mk_cap_synced)"; printf '%s' "$CAP_COPY" > "$D/android/app/src/main/assets/capacitor.config.json"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q '^Platforms\. iOS=1 Android=1' <<<"$OUT" && ! grep -q '^App\. ' <<<"$OUT" && ok "2505-3 the synced Android config is no second app" || bad "2505-3 the synced Android config is no second app (rc=$RC sections=$(grep -c '^App\. ' <<<"$OUT"))"
+# A second Capacitor app below the root is still its own app, and its synced copy adds no third one.
+mkdir -p "$D/apps/two/ios/App/App"; printf '%s' "$CAP_COPY" | tee "$D/apps/two/capacitor.config.json" > "$D/apps/two/ios/App/App/capacitor.config.json"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+[ "$(grep -c '^App\. ' <<<"$OUT")" -eq 2 ] && grep -q "^App\. $D/apps/two$" <<<"$OUT" && ok "2505-4 a nested Capacitor app is still scanned on its own" || bad "2505-4 a nested Capacitor app is still scanned on its own (rc=$RC sections=$(grep -c '^App\. ' <<<"$OUT"))"
+# With no config in the folder above, the config in the native folder is the only one, so it still marks an app.
+rm -f "$D/apps/two/capacitor.config.json"
+OUT="$(bash "$GUARD" "$D" 2>&1)"; RC=$?
+grep -q "^App\. $D/apps/two/ios/App/App$" <<<"$OUT" && ok "2505-5 a config with no Capacitor app above it still marks an app" || bad "2505-5 a config with no Capacitor app above it still marks an app (rc=$RC)"
+rm -rf "$D"
+# ===== Silent passes and false alarms found in the December fork review =====
+gg_ios() {  # prints a small iOS app with a manifest and no purpose strings
+  local d; d="$(mktemp -d)"; mkdir -p "$d/App" "$d/App.xcodeproj"; printf 'X=1;\n' > "$d/App.xcodeproj/project.pbxproj"
+  printf '%s' "$PLIST_EMPTY" > "$d/App/Info.plist"; printf '%s' "$PLIST_EMPTY" > "$d/App/PrivacyInfo.xcprivacy"; echo "$d"
+}
+gg_and() {
+  local d; d="$(mktemp -d)"; mkdir -p "$d/app/src/main/java"; printf 'android { defaultConfig { targetSdkVersion 36 } }\n' > "$d/app/build.gradle"
+  printf '<manifest><application/></manifest>' > "$d/app/src/main/AndroidManifest.xml"; echo "$d"
+}
+gg_t() {  # $1 name, $2 fires or silent, $3 finding ID. Scans $D
+  local o r=silent; o="$(bash "$GUARD" "$D" 2>&1)"; grep -q -- "$3" <<<"$o" && r=fires
+  grep -q '^Scan time' <<<"$o" && [ "$r" = "$2" ] && ok "gg $1" || bad "gg $1 (want $2, is $r)"
+}
+# A full disk is never CLEAR, and a critical that was found still blocks.
+D="$(gg_ios)"; printf 'let u = "http://localhost:3000"\n' > "$D/App/A.swift"
+OUT="$( (ulimit -f 0; trap '' XFSZ; bash "$GUARD" "$D") 2>&1)"; RC=$?
+grep -q '^NOT CHECKED' <<<"$OUT" && ! grep -q '^CLEAR' <<<"$OUT" && [ "$RC" -eq 1 ] && ok "gg a disk that takes no data is NOT CHECKED, never CLEAR" || bad "gg a disk that takes no data is NOT CHECKED, never CLEAR (rc=$RC)"
+rm -rf "$D"
+D="$(gg_ios)"; i=0; while [ "$i" -lt 60 ]; do printf 'let a%s = "x"\n' "$i" > "$D/App/F$i.swift"; i=$((i+1)); done
+OUT="$( (ulimit -f 1; trap '' XFSZ; bash "$GUARD" "$D") 2>&1)"; RC=$?
+grep -q '^NOT CHECKED' <<<"$OUT" && ! grep -q '^CLEAR' <<<"$OUT" && [ "$RC" -eq 1 ] && ok "gg a file list that was cut short is NOT CHECKED" || bad "gg a file list that was cut short is NOT CHECKED (rc=$RC)"
+rm -rf "$D"
+# Privacy manifest. A test bundle's own copy is not the app's.
+D="$(gg_ios)"; printf 'let x = UserDefaults.standard\n' > "$D/App/A.swift"; gg_t "the app's own privacy manifest counts" silent APPLE-PRIVACY-MANIFEST-MISSING
+mkdir -p "$D/DrivingTests"; mv "$D/App/PrivacyInfo.xcprivacy" "$D/DrivingTests/"
+gg_t "a tests folder with a manifest and no source does not count" fires APPLE-PRIVACY-MANIFEST-MISSING
+printf '@main struct A: App {}\n' > "$D/DrivingTests/Main.swift"; mkdir -p "$D/DrivingTests/UnitTests"; printf 'import XCTest\n' > "$D/DrivingTests/UnitTests/T.swift"
+gg_t "an app folder that is only named like tests keeps its manifest" silent APPLE-PRIVACY-MANIFEST-MISSING
+printf 'let t = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil\n' > "$D/DrivingTests/Env.swift"; gg_t "an app that checks for a test run keeps its manifest" silent APPLE-PRIVACY-MANIFEST-MISSING
+i=0; while [ "$i" -lt 1500 ]; do printf 'let a = 1\n' > "$D/DrivingTests/Generated_source_file_with_a_long_name_$i.swift"; i=$((i+1)); done
+gg_t "a large app folder named like tests keeps its manifest" silent APPLE-PRIVACY-MANIFEST-MISSING
+for i in 'Quick' 'XCTest' 'Testing'; do
+  printf 'import %s\n' "$i" > "$D/DrivingTests/T.swift"; gg_t "a manifest in a test bundle that uses $i does not count" fires APPLE-PRIVACY-MANIFEST-MISSING
+done
+rm -rf "$D"
+# Purpose strings. A comment or an empty value does not count, in each format one can live in.
+CAM='let s = AVCaptureDevice.default(for: .video)\n'
+gg_plist() { printf '<plist version="1.0"><dict>\n%b\n</dict></plist>' "$1" > "$D/App/Info.plist"; }
+D="$(gg_ios)"; printf "import AVFoundation\n$CAM" > "$D/App/A.swift"
+for c in 'silent|a real plist value|<key>NSCameraUsageDescription</key>\n<string>Scan receipts</string>' \
+  'silent|a build setting reference|<key>NSCameraUsageDescription</key><string>$(CAMERA_TEXT)</string>' \
+  'silent|a real value after a comment|<!-- NSCameraUsageDescription -->\n<key>NSCameraUsageDescription</key><string>Scan</string>' \
+  'silent|a comment inside a real entry|<key>NSCameraUsageDescription</key><!-- shown once --><string>Scan</string>' \
+  'fires|a key only in a comment|<!-- <key>NSCameraUsageDescription</key>\n<string>Scan</string> -->' \
+  'fires|an empty value|<key>NSCameraUsageDescription</key>\n<string></string>' \
+  'fires|a blank value|<key>NSCameraUsageDescription</key><string>  </string>' \
+  'fires|a self-closing value|<key>NSCameraUsageDescription</key><string/>'; do
+  gg_plist "${c#*|*|}"; w="${c%%|*}"; n="${c#*|}"; gg_t "purpose string, ${n%%|*}" "$w" MISSING-USAGE-DESCRIPTION
+done
+printf '%s' "$PLIST_EMPTY" > "$D/App/Info.plist"
+gg_cfg() { printf '%b' "$4" > "$D/$3"; gg_t "purpose string, $1" "$2" MISSING-USAGE-DESCRIPTION; rm -f "$D/$3"; }
+gg_cfg "an empty build setting" fires App.xcodeproj/project.pbxproj 'INFOPLIST_KEY_NSCameraUsageDescription = "";\n'
+gg_cfg "a build setting" silent App.xcodeproj/project.pbxproj 'INFOPLIST_KEY_NSCameraUsageDescription = "";\nINFOPLIST_KEY_NSCameraUsageDescription = "Scan";\n'
+printf 'X=1;\n' > "$D/App.xcodeproj/project.pbxproj"
+gg_cfg "an empty xcconfig value" fires A.xcconfig 'INFOPLIST_KEY_NSCameraUsageDescription =\n'
+gg_cfg "a commented xcconfig line" fires A.xcconfig '// INFOPLIST_KEY_NSCameraUsageDescription = Scan\n'
+gg_cfg "an xcconfig value" silent A.xcconfig 'INFOPLIST_KEY_NSCameraUsageDescription = Scan receipts\n'
+gg_cfg "a commented YAML line" fires project.yml '  # NSCameraUsageDescription: Scan\n'
+gg_cfg "an empty YAML value" fires project.yml '  NSCameraUsageDescription: ""\n'
+gg_cfg "a YAML value" silent project.yml '  NSCameraUsageDescription: Scan receipts\n'
+gg_cfg "a YAML value that starts with a doubled quote" silent project.yml "  NSCameraUsageDescription: '''Scan'' needs the camera'\n"
+gg_cfg "a Swift multiline value" silent Project.swift 'let p = ["NSCameraUsageDescription": """\n  Scan receipts\n  """]\n'
+gg_cfg "an empty value in an old text plist" fires App/Old.plist '{ NSCameraUsageDescription = ""; }'
+gg_cfg "an empty JSON value" fires app.json '{"expo":{"ios":{"infoPlist":{"NSCameraUsageDescription": ""}}}}\n'
+gg_cfg "a build setting after an unclosed comment in a script" silent App.xcodeproj/project.pbxproj 'shellScript = "echo <!-- x";\nINFOPLIST_KEY_NSCameraUsageDescription = "Scan";\n'
+awk 'BEGIN { for (i=0; i<60000; i++) print "    AAAA" i " = {isa = PBXBuildFile; fileRef = BBBB; name = F.swift; settings = X; };"; print "INFOPLIST_KEY_NSCameraUsageDescription = \"Scan\";" }' > "$D/App.xcodeproj/project.pbxproj"
+T0=$SECONDS; gg_t "purpose string, a project file of several MB" silent MISSING-USAGE-DESCRIPTION
+[ $((SECONDS-T0)) -lt 40 ] && ok "gg a project file of several MB is read in time" || bad "gg a project file of several MB is read in time ($((SECONDS-T0))s)"
+printf 'X=1;\n' > "$D/App.xcodeproj/project.pbxproj"
+mkdir -p "$D/A B"; gg_cfg "a path with a space" silent "A B/Info.plist" '<plist><dict><key>NSCameraUsageDescription</key><string>Scan</string></dict></plist>'
+rm -rf "$D"
+# Source behind a link out of the project is not read, and the report names it. It neither adds nor hides a finding.
+D="$(gg_ios)"; X="$(mktemp -d)"; mkdir "$X/Shared" "$X/Empty"
+printf 'let u = "http://localhost:3000"\nlet d = AVCaptureDevice.default(for: .video)\n' > "$X/Shared/A.swift"
+gg_t "no link, no note" silent '^Linked source'
+ln -s "$X/Shared" "$D/App/Shared"; gg_t "a linked source folder is named in the report" fires '^Linked source.*App/Shared'
+mkdir -p "$X/Big" "$X/core/src/main/java/com/acme/core"; printf 'class X\n' > "$X/core/src/main/java/com/acme/core/X.kt"
+i=0; while [ "$i" -lt 1500 ]; do : > "$X/Big/Generated_source_file_with_a_long_name_$i.swift"; i=$((i+1)); done
+ln -s "$X/Big" "$D/Big"; gg_t "a large linked source folder is named" fires '^Linked source.*Big'
+ln -s "$X/core" "$D/core"; gg_t "a linked Android module with deep packages is named" fires '^Linked source.*core'; rm "$D/Big" "$D/core"
+gg_t "a linked source folder adds no backend finding" silent STAGING-BACKEND
+gg_t "a linked source folder adds no camera finding" silent MISSING-USAGE-DESCRIPTION
+printf 'let x = UserDefaults.standard\n' > "$D/App/A.swift"; mv "$D/App/PrivacyInfo.xcprivacy" "$X/Shared/"
+gg_t "a manifest behind a link does not stand in for the app's own" fires APPLE-PRIVACY-MANIFEST-MISSING
+rm "$D/App/Shared"; mkdir "$D/.claude"; ln -s "$X/Shared" "$D/.claude/s"; ln -s "$X/Shared" "$D/vendor"; ln -s "$X/Empty" "$D/Assets"; ln -s "$D/App" "$D/Same"
+gg_t "links to packages, hidden folders, assets or back into the project are not named" silent '^Linked source'
+rm -rf "$D" "$X"
+# Editor and CI folders and SDK copies never ship. The same line in app code still fires.
+for p in .vscode/launch.json .idea/run.json ci/run.js .devcontainer/devcontainer.json .toolchains/flutter/lib/a.swift .fvm/flutter_sdk/a.swift; do
+  D="$(gg_ios)"; mkdir -p "$D/${p%/*}"; printf '{"u": "http://localhost:3000"}\n' > "$D/$p"; gg_t "localhost in $p" silent STAGING-BACKEND
+  mkdir -p "$D/App/Net"; printf 'let u = "http://localhost:3000"\n' > "$D/App/Net/A.swift"; gg_t "localhost in $p and in app code" fires STAGING-BACKEND; rm -rf "$D"
+done
+D="$(gg_ios)"; mkdir -p "$D/App/ci"; printf 'let u = "http://localhost:3000"\n' > "$D/App/ci/A.swift"; gg_t "a ci folder inside the app source is still read" fires STAGING-BACKEND; rm -rf "$D"
+# Loot boxes need something to pay for.
+D="$(gg_and)"; printf 'val t = "loot box"\n' > "$D/app/src/main/java/A.kt"; gg_t "the words loot box in an app that sells nothing" silent BOTH-LOOTBOX-ODDS
+for c in 'val b = BillingClient.newBuilder(c)' 'fun spendGems() {}' 'val price = 3' 'fun openCheckout() {}' 'fun showPaywall() {}' 'wallet.coin += 1' 'Adapty.activate()'; do
+  printf '%s\n' "$c" > "$D/app/src/main/java/B.kt"; gg_t "a loot box beside $c" fires BOTH-LOOTBOX-ODDS
+done
+rm -rf "$D"
+# A permission that is only checked asks the user nothing.
+D="$(gg_and)"; CHK='fun f() = ContextCompat.checkSelfPermission(this, CAMERA)'
+printf '%s\n' "$CHK" > "$D/app/src/main/java/A.kt"; gg_t "a permission that is only checked" silent ANDROID-RUNTIME-PERMISSIONS
+for c in 'ActivityCompat.requestPermissions(a, p, 1)' 'registerForActivityResult(ActivityResultContracts.RequestPermission()) {}' 'val s = rememberPermissionState(CAMERA)' 'PermissionsAndroid.request(x)' 'RxPermissions(this).request(x)' 'TedPermission.create().check()'; do
+  printf '%s\n%s\n' "$CHK" "$c" > "$D/app/src/main/java/A.kt"; gg_t "a permission checked and asked for with ${c%%(*}" fires ANDROID-RUNTIME-PERMISSIONS
+done
+rm -rf "$D"
+# A very long command is judged well inside the hook timeout, and is still blocked.
+gg_long() {  # $1 name, $2 last line, $3 wanted rc, $4 line prefix
+  local t0 rc; t0=$SECONDS
+  python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","tool_input":{"command":"\n".join(sys.argv[2]+str(i) for i in range(6000))+"\n"+sys.argv[1]}}))' "$2" "$4" | CLAUDE_PROJECT_DIR="$D" bash "$GUARD" >/dev/null 2>&1; rc=$?
+  [ "$rc" -eq "$3" ] && [ $((SECONDS-t0)) -lt 60 ] && ok "gg 6000 lines, $1" || bad "gg 6000 lines, $1 (rc=$rc, $((SECONDS-t0))s)"
+}
+D="$(mk_ios_bad)"; printf '{"scripts":{"ship":"fastlane deliver"}}' > "$D/package.json"
+gg_long "an Apple submit" "fastlane deliver" 2 "echo line"
+gg_long "a submit behind npm run" "npm run ship" 2 "echo line"
+gg_long "an Android submit after unknown commands keeps the Apple checks" "./gradlew bundleRelease" 2 "tool"
+gg_long "an Android submit after harmless lines keeps the Apple checks past the limit" "./gradlew bundleRelease" 2 "echo line"
+gg_long "no submit at all" "ls" 0 "echo line"
+printf '%s' '{"tool_name":"Bash","tool_input":{"command":"cd .\necho a\necho a\nflutter build apk"}}' | CLAUDE_PROJECT_DIR="$D" bash "$GUARD" >"$D/o" 2>&1
+grep -q 'Command targets Android only' "$D/o" && ok "gg a short Android build still skips the Apple checks" || bad "gg a short Android build still skips the Apple checks"
+rm -rf "$D"
 echo ""
 echo "app-store-compliance-guard-test: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

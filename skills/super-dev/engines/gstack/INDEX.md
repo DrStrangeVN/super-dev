@@ -6,7 +6,7 @@ Read **only** the specific `SKILL.md` needed for the current task.
 
 | Skill | Entry | Purpose |
 |---|---|---|
-| `autoplan` | [skills/autoplan/SKILL.md](skills/autoplan/SKILL.md) | Auto-review pipeline for feature plans/RFCs before coding: CEO, design, eng, DX (for PR code diffs, use /review). Use for: autoplan, review plan. (gstack) |
+| `autoplan` | [skills/autoplan/SKILL.md](skills/autoplan/SKILL.md) | One plan, one approval, before coding a feature: CEO, design, eng and DX thinking in one pass, no model reviewers. Use for: autoplan, review plan. (gstack) |
 | `benchmark` | [skills/benchmark/SKILL.md](skills/benchmark/SKILL.md) | Web performance regression detection. Use for: web performance benchmark, check page speed. (gstack) |
 | `build-check` | [skills/build-check/SKILL.md](skills/build-check/SKILL.md) | Use when coding: run the checks and tests /gstack-ship picks until green. Use for: run the checks, make the tests pass, make it green. (gstack) |
 | `canary` | [skills/canary/SKILL.md](skills/canary/SKILL.md) | Post-deploy canary monitoring. Use for: monitor after deploy, canary check. (gstack) |

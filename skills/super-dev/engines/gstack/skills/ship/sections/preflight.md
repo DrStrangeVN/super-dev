@@ -65,8 +65,7 @@ compare two with `git diff <old-tree> <new-tree>`.
 **Review policy** (docs/review-policy.md): only a finding that would fail a test,
 break production, or lose data or secrets blocks a pass; the rest is a PR-body
 note. Step 9's plan sets both reviews' depth (`--depth-floor standard|full` only
-raises it). Pass 1 reads the diff, later passes the range; repeats are convergence-gated across runs and scopes
-(unbounded while root causes fall; `PR_ROUND_CAP` stops on churn/`fixed2`; `READ_ONLY:` adds no pass). `NO FINDINGS` is complete. `ship: review_scope` (Step 3)
+raises it). Pass 1 reads the diff, later passes the range, as many as the fixes need. `NO FINDINGS` is complete. `ship: review_scope` (Step 3)
 is the knob.
 
 **Move fast where you can recover (ETHOS.md §11):** At existing decision points, ask: *can you undo the harm to the user, not just revert the code?*
@@ -99,9 +98,9 @@ permission to proceed. Follow the saved work list:
 affecting 6–8 makes the list `5 → 6 → 7 → 8 → 9 → 10 → 11 → 11.5`.
 The unchanged release steps follow. STOP and AskUserQuestion gates still apply during repairs.
 
-Keep the same attempt counts throughout the invocation. A range ending at Step 14
+A range ending at Step 14
 does not enter Step 14.5. A range including Step 14.5 enters its existing audit
-decision, not an unconditional new launch; its initial-plus-ONE limit never resets.
+decision, not an unconditional new launch; it reuses an unchanged audit.
 Permitted repairs continue in this invocation without restarting /gstack-ship.
 
 ## Step 0: Detect platform and base branch
@@ -196,7 +195,7 @@ success for a newer failure. Ship metrics are not review records.
 | Eng Review | `review` or `plan-eng-review` | (DIFF) or (PLAN) |
 | CEO Review | `plan-ceo-review` | — |
 | Design Review | `plan-design-review` or `design-review-lite` | (FULL) or (LITE) |
-| Adversarial | `adversarial-review`, `edge-case-audit`, or legacy `codex-review` | — |
+| Outside voice (code) | `adversarial-review`, `edge-case-audit`, or legacy `codex-review` | — |
 | Outside Voice | `codex-plan-review` from CEO or Eng review | — |
 
 Keep each record's host, source, outside_provider, outside_status and phase.
@@ -238,7 +237,7 @@ This verdict never skips Step 9 or its finding, approval and convergence gates. 
 Other rows add context, not a substitute for Eng Review:
 - Recommend CEO Review for product/scope decisions, not routine fixes.
 - Recommend Design Review for UI/UX work, not backend, infrastructure or prompt-only work.
-- Step 9's review plan decides the adversarial passes (Step 11).
+- A code review is the Red Team (Step 9.1) and the outside voice (Step 11).
 - Outside Voice is the default-on plan review after CEO/Eng review. `codex_reviews`
   disables that extra step. Provider failure uses native fallback and records
   missing outside coverage; this dashboard row never gates shipping.
