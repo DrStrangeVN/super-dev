@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.6.1",
   "updated": "2026-11-25",
   "description": "Machine readable taxonomy of App Store and Google Play rejection patterns. Drives the pre submission guard. Each pattern carries a platform, the cited guideline or policy, a severity, an automatable detection signal, and the fix.",
   "sources": [
@@ -1264,7 +1264,7 @@
         "Play Billing",
         "com.android.billingclient"
       ],
-      "fix": "Use Play Billing for in app digital goods, with regional alternatives only where Google permits. In South Korea, from 31 December 2026 the published Play fee schedule (Play Console Help answer 16954621) prices an external web link as well as in-app billing. The Korea alternative billing page (answer 11222040) still required, when read on 4 December 2026, program enrollment, the alternative billing APIs, reporting within 24 hours, and an embedded webview for an outlink, so confirm in Play Console which program applies before you ship the link. See docs/GLOBAL-REGULATORY-2026.md section 3.5."
+      "fix": "Use Play Billing for in app digital goods, with regional alternatives only where Google permits. In South Korea, from 31 December 2026 the published Play fee schedule (Play Console Help answer 16954621) prices an external web link as well as in-app billing. To offer your own billing or a web link there, enroll in the billing choice program (answer 17161464, read on 24 December 2026), keep Google Play Billing as a choice, integrate the billing choice APIs, and report every authorized transaction within 24 hours. See docs/GLOBAL-REGULATORY-2026.md section 3.5."
     },
     {
       "id": "GOOGLE-TARGET-API",
@@ -1495,7 +1495,7 @@
       "guideline": "US state App Store Accountability Acts (Utah SB 142, Texas SB 2420, and successor state acts). See docs/GLOBAL-REGULATORY-2026.md section 2.2",
       "title": "Missing store age-signal integration for US state ASAA duties",
       "severity": "high",
-      "detection": "Heuristic, not a certification. An app with accounts or age-gated features shows no integration with the store age signal surfaces (Declared Age Range on iOS, Play Age Signals API on Android) and no verifiable parental consent handling for minor accounts. Store-side duties began 6 May 2026 (Utah) and are documented with primary sources in docs/GLOBAL-REGULATORY-2026.md section 2.2.",
+      "detection": "Heuristic, not a certification. An app with accounts or age-gated features shows no integration with the store age signal surfaces (Declared Age Range on iOS, Play Age Signals API on Android) and no verifiable parental consent handling for minor accounts. Utah's store and developer duties begin on 6 May 2027. They are documented with primary sources in docs/GLOBAL-REGULATORY-2026.md section 2.2.",
       "signals": [
         "ageCategory",
         "minorUser",
@@ -1781,7 +1781,7 @@
       "guideline": "Location Permissions policy for apps targeting API 37 (Play Console Help answer 16909972)",
       "title": "Location requested without the Android location button scope",
       "severity": "high",
-      "detection": "Apps targeting API 37 or later must implement the Android location button using the onlyForLocationButton permission flag in the manifest when location is only needed at a user-triggered moment. A blanket ACCESS_FINE_LOCATION request for a tap-to-locate feature is a policy violation from 27 January 2027.",
+      "detection": "Apps targeting API 37 or later must implement the Android location button using the onlyForLocationButton permission flag in the manifest when location is only needed at a user-triggered moment. A blanket ACCESS_FINE_LOCATION request for a tap-to-locate feature is a policy violation from 27 January 2027. An app that needs ACCESS_FINE_LOCATION beyond the location button must complete a Play Console declaration. Google's location page says this applies to all apps, its preview page lists it under API 37. Google says 60-day self extensions will be available in Play Console.",
       "signals": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
@@ -1796,10 +1796,10 @@
     {
       "id": "GOOGLE-FGS-GEOFENCE-REMOVED",
       "platform": "google",
-      "guideline": "Foreground service requirements for apps targeting API 37 (Play Console Help answer 16965181)",
+      "guideline": "Foreground service requirements (Play Console Help answer 16965181)",
       "title": "Foreground service used for geofencing",
       "severity": "high",
-      "detection": "Geofencing is removed as an approved foreground service use case for apps targeting API 37. An app declaring FOREGROUND_SERVICE_LOCATION whose only location use is geofencing is rejected from 27 January 2027.",
+      "detection": "Geofencing stops being an approved foreground service use case on 27 January 2027. Google states no API level limit. An app declaring FOREGROUND_SERVICE_LOCATION whose only location use is geofencing may be rejected from that date.",
       "signals": [
         "FOREGROUND_SERVICE_LOCATION",
         "geofence",
@@ -1835,10 +1835,10 @@
     {
       "id": "ANDROID-R8-OPTIMIZATION-MISSING",
       "platform": "google",
-      "guideline": "Play Console technical quality requirements, DEX optimization (Play Console Help answer 17492799)",
+      "guideline": "Play Console technical quality requirements, DEX optimization (Play Console Help answer 18852573)",
       "title": "Release build not optimized, shrunk, or obfuscated",
       "severity": "high",
-      "detection": "From February 2027 apps must be optimized with a minimum of 25 percent coverage across optimization, shrinking, and obfuscation using a tool such as R8. A release build with minifyEnabled false, or with no minifyEnabled at all, falls below the bar and loses visibility and publishing capabilities.",
+      "detection": "From 15 February 2027 apps with more than 10 MB of DEX code, and games with more than 50 MB, must be optimized with a minimum of 25 percent coverage across optimization, shrinking, and obfuscation using a tool such as R8. Google evaluates only the metrics available for the build. Above those sizes, a release build with minifyEnabled false, or with no minifyEnabled at all, is likely to fall below the bar and may lose visibility and publishing capabilities.",
       "signals": [
         "minifyEnabled false",
         "isMinifyEnabled = false"
@@ -1847,7 +1847,7 @@
         "minifyEnabled true",
         "isMinifyEnabled = true"
       ],
-      "fix": "Enable R8 in the release build type (isMinifyEnabled = true, isShrinkResources = true), fix keep rules, and verify the Play Console optimization report before February 2027.",
+      "fix": "Enable R8 in the release build type (isMinifyEnabled = true, isShrinkResources = true), fix keep rules, and verify the Play Console optimization report before 15 February 2027.",
       "added": "2026-09-05"
     },
     {

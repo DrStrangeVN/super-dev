@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T15:19:02.831Z",
+  "updatedAt": "2026-12-24T15:12:12.535Z",
   "engines": {
     "addyosmani-skills": {
       "type": "git",
@@ -18,8 +18,8 @@
       "license": "LicenseRef-OpenRoots-ORA-2.3",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "c952ae55e4c284e7f04523d6f672d53365207d9f",
-      "commitDate": "2026-12-23T11:23:41+01:00",
+      "sha": "257af7b0b9279df57ecaf8a7b8b0a47415836208",
+      "commitDate": "2026-12-24T14:52:09+01:00",
       "fileCount": 49
     },
     "app-store-preflight": {
@@ -68,8 +68,8 @@
       "license": "Apache-2.0",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "1e081a7ac3b3b7dcc75d368f6bdef2eb1ffebc89",
-      "commitDate": "2026-12-22T18:02:41-08:00",
+      "sha": "89b3b354b947a4a19d5f729591f52c4542526eb4",
+      "commitDate": "2026-12-24T05:30:02-08:00",
       "fileCount": 13
     },
     "gstack": {
@@ -78,9 +78,9 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "31479eb0b95cfd92aacf575fd0c2779d468694fd",
-      "commitDate": "2026-12-23T14:32:11Z",
-      "fileCount": 212
+      "sha": "149f57294bc0e7f7f0efbcbb49c72b40f3a10afe",
+      "commitDate": "2026-12-24T11:14:12Z",
+      "fileCount": 194
     },
     "mobile-app-shipping": {
       "type": "git",
@@ -178,8 +178,8 @@
       "license": "MIT",
       "entrySkill": "INDEX.md",
       "branch": "main",
-      "sha": "a6ee6549fcabcf4909df1c3dcc7ca02d85a564fc",
-      "commitDate": "2026-12-23T09:50:05-05:00",
+      "sha": "02c3fb66c70e944a98a48bd651e301994705a24b",
+      "commitDate": "2026-12-24T09:37:47-05:00",
       "fileCount": 117
     }
   },
@@ -218,7 +218,7 @@
       "repo": "https://github.com/fastapi/fastapi.git",
       "branch": "master",
       "role": "Modern async Python API framework",
-      "sha": "7cc661ea2f63568045e62e654fb1f5dc7beabc71"
+      "sha": "1144dfe85ab9b97d902588e1da50099c620b9a8a"
     },
     "greenlight": {
       "repo": "https://github.com/RevylAI/greenlight.git",
@@ -230,13 +230,13 @@
       "repo": "https://github.com/vercel/next.js.git",
       "branch": "canary",
       "role": "Full-stack React web framework",
-      "sha": "9c79bf5fb66537707abcad180e6db8ba5998229f"
+      "sha": "c4f99575637045159e74080e68e02f147ac04912"
     },
     "supabase": {
       "repo": "https://github.com/supabase/supabase.git",
       "branch": "master",
       "role": "Postgres, Auth, Realtime & Storage platform",
-      "sha": "f075b6e5547c6340c211f03a5bb3593e459923ab"
+      "sha": "b904e1ac8160403bb4b184ef1a6a12a15c75c79a"
     },
     "the-last-mile": {
       "repo": "https://github.com/namedtoaster/The-Last-Mile.git",
@@ -248,25 +248,25 @@
       "repo": "https://github.com/vercel/turborepo.git",
       "branch": "main",
       "role": "Monorepo task runner & remote cache",
-      "sha": "0a97cbb395d86b841319eccb910df313f1492dbc"
+      "sha": "3d80be29d03f56c3d4739a7e2d5bfbfd4a4da704"
     },
     "uv": {
       "repo": "https://github.com/astral-sh/uv.git",
       "branch": "main",
       "role": "Ultra-fast Python package & project manager",
-      "sha": "1bd308f6848f211c09685ee8dbc4475e12c3d0e9"
+      "sha": "26bb5c78b06c26b55bf29f766eeb5ab703ad0f1d"
     },
     "vitest": {
       "repo": "https://github.com/vitest-dev/vitest.git",
       "branch": "main",
       "role": "Fast TypeScript/JS unit & integration test framework",
-      "sha": "317911639bea4f512369fa568a63303795390ba2"
+      "sha": "6dcac14e55bd7143081a03f0d3fedf1c67d515e3"
     },
     "workers-sdk": {
       "repo": "https://github.com/cloudflare/workers-sdk.git",
       "branch": "main",
       "role": "Wrangler & Cloudflare Workers SDK",
-      "sha": "3ebafe217590a148e937c4c8a42eca32fb4b2714"
+      "sha": "f6b0459f8873115869248c14c3f6e3ddee627322"
     }
   }
 }
